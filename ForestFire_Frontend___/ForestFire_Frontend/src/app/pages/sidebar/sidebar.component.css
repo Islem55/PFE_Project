@@ -1,0 +1,343 @@
+/* --- CONFIGURATION GÉNÉRALE --- */
+.sidebar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh !important;
+    background-color: #0f110f;
+    display: flex;
+    flex-direction: column;
+    z-index: 1001;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+}
+.logo-text {
+    font-family: 'Poiret One', cursive;
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 1px;
+
+}
+
+.text-white {
+    color: #ffffff;
+}
+
+.text-fire {
+    color: #ff7b00;
+}
+
+.width-expanded {
+    width: 260px;
+}
+
+.width-collapsed {
+    width: 80px;
+}
+
+/* --- RESPONSIVE MOBILE --- */
+@media (max-width: 768px) {
+    .sidebar-container {
+        left: -260px;
+        /* Caché par défaut */
+        width: 260px !important;
+    }
+
+    .sidebar-container.mobile-open {
+        left: 0;
+        /* Glisse vers l'intérieur */
+    }
+
+    .desktop-only {
+        display: none !important;
+    }
+
+    .mobile-only {
+        display: block !important;
+    }
+}
+
+@media (min-width: 769px) {
+
+    .mobile-only,
+    .mobile-toggle-btn,
+    .sidebar-overlay {
+        display: none !important;
+    }
+}
+
+/* Bouton Hamburger Mobile */
+.mobile-toggle-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1000;
+    background: #1a1c1a;
+    color: #fca311;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    backdrop-filter: blur(2px);
+}
+
+/* --- LE RESTE DU STYLE (LOGOS, NAV, ETC) --- */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px;
+}
+
+
+
+.logo-text .sub-brand {
+    display: block;
+    font-size: 9px;
+    color: #2a9d8f;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.toggle-btn {
+    background: transparent;
+    border: none;
+    color: #fca311;
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 0 12px;
+    overflow-y: auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    margin-bottom: 4px;
+    border-radius: 12px;
+    color: #808580;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    
+}
+
+.nav-item:hover,
+.active-item {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: white;
+}
+
+.active-item {
+    box-shadow: inset 4px 0 0 #fca311;
+    color: #fca311 !important;
+}
+
+.tooltip {
+    position: absolute;
+    left: 90px;
+    background: #1a1c1a;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.2s;
+    border: 1px solid #333;
+    white-space: nowrap;
+}
+
+.group:hover .tooltip {
+    opacity: 1;
+    left: 85px;
+}
+
+.search-container {
+    padding: 0 16px;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+}
+
+.search-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 13px;
+    margin-left: 10px;
+    width: 100%;
+}
+
+.icon-forest {
+    color: #2a9d8f;
+}
+
+.sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.alert-badge {
+    background: rgba(230, 57, 70, 0.1);
+    border: 1px solid rgba(230, 57, 70, 0.2);
+    padding: 8px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.dot-ping {
+    width: 8px;
+    height: 8px;
+    background: #e63946;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+}
+
+.alert-text {
+    color: #e63946;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+}
+
+.avatar-wrapper img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #2a9d8f;
+}
+
+.status-indicator {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    background: #2a9d8f;
+    border: 2px solid #0f110f;
+    border-radius: 50%;
+}
+
+.user-name {
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.user-role {
+    color: #2a9d8f;
+    font-size: 10px;
+    margin: 0;
+    font-weight: bold;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.7);
+    }
+
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 10px rgba(230, 57, 70, 0);
+    }
+
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(230, 57, 70, 0);
+    }
+}
+
+
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 12px 15px;
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    border-radius: 8px;
+    color: #ff4d4d;
+    /* Couleur d'alerte/feu */
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.logout-btn i {
+    font-size: 1.2rem;
+}
+
+.logout-btn:hover {
+    background: rgba(255, 77, 77, 0.15);
+    color: #ff3333;
+}
+
+/* Style pour le mode réduit */
+.justify-center {
+    justify-content: center;
+    padding: 12px 0;
+}
+
+/* Réutilisation de votre style de tooltip existant */
+.logout-btn .tooltip {
+    position: absolute;
+    left: 100%;
+    margin-left: 20px;
+    padding: 5px 10px;
+    background: #333;
+    color: white;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.2s;
+    z-index: 100;
+}
+
+.logout-btn:hover .tooltip {
+    opacity: 1;
+    margin-left: 10px;
+}
+/* Ligne de séparation (HR) dégradée orange */
+.hr-orange-gradient {
+    background-image: linear-gradient(to right, transparent, #FF5700, transparent) !important;
+}

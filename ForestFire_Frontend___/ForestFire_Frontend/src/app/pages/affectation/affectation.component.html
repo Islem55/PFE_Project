@@ -1,0 +1,152 @@
+<div class="bg-header"></div>
+<app-sidebar></app-sidebar>
+
+<main class="main-content">
+    <nav class="topnav">
+        <div class="breadcrumb-container">
+            <ol class="breadcrumb">
+                <li><a href="#">Pages</a></li>
+                <li class="active">Gérer Affectations</li>
+            </ol>
+            <h6 class="page-title">Gérer Affectations</h6>
+        </div>
+        <div class="nav-right">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher..." />
+            </div>
+            <div class="nav-icons">
+                <i class="fa fa-bell"></i>
+                <i class="fa fa-cog"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-container">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Gérer Affectation</h3>
+                <button class="btn-forestfire" (click)="openModal()">
+                    <i class="fas fa-plus mr-2"></i> Ajouter Affectation
+                </button>
+            </div>
+
+            <hr class="hr-orange-gradient" />
+
+            <div class="table-container">
+                <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nom forestier</th>
+                        <th>Secteur</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                    <tbody>
+                    <tr *ngFor="let a of affectations">
+                        <td>
+                            <div class="user-info">
+                                <img src="assets/img/team-2.jpg" class="avatar" alt="">
+<span>{{ a.forestier?.nom ?? '—' }} {{ a.forestier?.prenom ?? '—' }}</span>
+                            </div>
+                        </td>
+                
+                        <td>{{ a.secteur?.nomSecteur ?? '—' }}</td>
+                        <td>{{ a?.date  ?? '—' }}</td>
+<td>{{ getActionLabel(a.action ?? '') }}</td>
+                        <td class="table-actions">
+                            <button class="btn-edit" (click)="openEditModal(a)">
+                                <i class="fas fa-pencil-alt"></i>
+                            </button>
+                    
+                            <button class="btn-delete" (click)="deleteAffectation(a.id!)">
+                                <i class="far fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+   
+
+<!--  Modal ajout / modification -->
+<div class="modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <h3>{{ isEditMode ? 'Modifier' : 'Ajouter' }} une affectation</h3>
+            <button class="close-btn" (click)="closeModal()">✖</button>
+        </div>
+
+        <div class="modal-form">
+
+        <div class="form-group">
+            <label>Forestier</label>
+            <div class="input-icon-wrapper">
+                <i class="fas fa-user input-icon"></i>
+                <select [(ngModel)]="form.forestier">
+                    <option [ngValue]="null" disabled>Sélectionner un forestier</option>
+                    <option *ngFor="let f of forestiers" [ngValue]="f">
+                        {{ f?.nom }} {{ f?.prenom }}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+    <div class="form-group">
+        <label>Secteur</label>
+        <div class="input-icon-wrapper">
+            <i class="fas fa-map-marked-alt input-icon"></i>
+            <select [(ngModel)]="form.secteur">
+                <option [ngValue]="null" disabled>Sélectionner un secteur</option>
+                <option *ngFor="let s of secteurs" [ngValue]="s">
+                    {{ s?.nomSecteur }}
+                </option>
+            </select>
+        </div>
+    </div>
+
+            <div class="form-group">
+                <label>Action à mener</label>
+                <!-- ✅ Lié au form -->
+                <select [(ngModel)]="form.action">
+                    <option value="" disabled>Sélectionner une action</option>
+                    <option value="surveiller">👀 Surveiller cette zone</option>
+                    <option value="verifier">🔥 Vérifier la présence d'un incendie</option>
+                    <option value="patrouiller">🚶‍♂️ Effectuer une patrouille</option>
+                    <option value="fumee">🌫️ Détecter la fumée</option>
+                    <option value="intensite">📊 Évaluer l'intensité</option>
+                    <option value="superficie">📏 Estimer la superficie</option>
+                    <option value="rapport">📡 Envoyer un rapport</option>
+                    <option value="gps">📍 Localiser (GPS)</option>
+                    <option value="extinction">🚒 Participer à l'extinction</option>
+                    <option value="evacuer">🚨 Évacuer la zone</option>
+                    <option value="contacter">📞 Contacter l'ingénieur</option>
+                    <option value="eloigner">🚷 Éloigner les civils</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <!--  Lié au form -->
+                <input type="date" [(ngModel)]="form.date">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" (click)="closeModal()">Annuler</button>
+                <!-- Appelle submitForm() -->
+                <button type="button" class="btn-save" (click)="submitForm()">Enregistrer</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+        <app-footer2></app-footer2>
+        
+        </main>
+        

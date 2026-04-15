@@ -1,0 +1,80 @@
+<button (click)="toggleMobileMenu()" class="mobile-toggle-btn">
+    <i class="ni ni-align-left-2"></i>
+</button>
+
+<div class="sidebar-overlay" *ngIf="isMobileMenuOpen" (click)="toggleMobileMenu()"></div>
+
+<aside id="sidebar" class="sidebar-container transition-all duration-300 ease-in-out"
+    [class.width-expanded]="!isCollapsed" [class.width-collapsed]="isCollapsed" [class.mobile-open]="isMobileMenuOpen">
+
+    <div class="sidebar-header">
+
+        <div *ngIf="!isCollapsed || isMobileMenuOpen" class="logo-box">
+            <div class="logo-text">
+                <span class="text-white">Fore</span>
+                <span class="text-fire">Sight</span>
+            </div>
+        </div>
+
+        <button (click)="toggleSidebar()" class="toggle-btn desktop-only">
+            <i class="ni ni-align-left-2" [class.rotate-180]="isCollapsed"></i>
+        </button>
+
+        <button (click)="toggleMobileMenu()" class="toggle-btn mobile-only">
+            <i class="ni ni-fat-remove"></i>
+        </button>
+
+    </div>
+
+    <hr class="hr-orange-gradient h-px mx-0 my-4 bg-transparent border-0 opacity-25" />
+
+    <!-- MENU -->
+    <nav class="sidebar-nav">
+
+        <div *ngFor="let item of filteredMenu" [routerLink]="item.link" routerLinkActive="active-item"
+            class="nav-item group" (click)="isMobileMenuOpen = false">
+
+            <i [class]="'ni ' + item.icon"></i>
+
+            <span *ngIf="!isCollapsed || isMobileMenuOpen" class="nav-text ml-4">
+                {{ item.title }}
+            </span>
+
+            <div *ngIf="isCollapsed && !isMobileMenuOpen" class="tooltip">
+                {{ item.title }}
+            </div>
+        </div>
+
+    </nav>
+
+    <!-- FOOTER -->
+    <div class="sidebar-footer">
+
+        <button (click)="logout()" class="logout-btn group" [class.justify-center]="isCollapsed && !isMobileMenuOpen">
+
+            <span class="icon-flip text-lg font-bold">&larr;]</span>
+
+            <span *ngIf="!isCollapsed || isMobileMenuOpen" class="nav-text ml-4">
+                Déconnexion
+            </span>
+
+            <div *ngIf="isCollapsed && !isMobileMenuOpen" class="tooltip">
+                Déconnexion
+            </div>
+        </button>
+
+        <div class="profile-card">
+            <div class="avatar-wrapper">
+                <img src="https://ui-avatars.com/api/?name=User&background=065f46&color=fff">
+                <span class="status-indicator"></span>
+            </div>
+
+            <div *ngIf="!isCollapsed || isMobileMenuOpen" class="profile-info">
+                <p class="user-name">Utilisateur</p>
+                <p class="user-role">{{ currentUserRole }}</p>
+            </div>
+        </div>
+
+    </div>
+
+</aside>

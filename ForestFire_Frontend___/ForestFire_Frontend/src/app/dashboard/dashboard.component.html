@@ -1,0 +1,111 @@
+<body>
+<div class="bg-header"></div>
+
+<app-sidebar></app-sidebar>
+
+<main class="main-content">
+
+  <nav class="topnav">
+    <div class="breadcrumb-container">
+      <ol class="breadcrumb">
+        <li><a href="#">Pages</a></li>
+        <li class="active">Tableau  de Bord</li>
+      </ol>
+      <h6 class="page-title">Tableau  de Bord</h6>
+    </div>
+
+    <div class="nav-right">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Rechercher..." />
+      </div>
+      <div class="nav-icons">
+        <i class="fa fa-bell"></i>
+        <i class="fa fa-cog"></i>
+      </div>
+    </div>
+  </nav>
+
+    <!-- Contenu -->
+    <div class="content">
+
+      <!-- Cards -->
+      <div class="cards-row">
+
+        <!-- Feux Actifs -->
+        <div class="card">
+          <div>
+            <p class="card-label">Feux Actifs</p>
+            <h5 class="card-value">12</h5>
+            <p class="card-trend"><span class="down">+3</span> depuis hier</p>
+          </div>
+          <div class="card-icon icon-fire">
+            <i class="fa fa-fire"></i>
+          </div>
+        </div>
+
+        <!-- Zones Surveillées -->
+        <div class="card">
+          <div>
+            <p class="card-label">Zones Surveillées</p>
+            <h5 class="card-value">47</h5>
+            <p class="card-trend"><span class="up">+5</span> ce mois-ci</p>
+          </div>
+          <div class="card-icon icon-map">
+            <i class="fa fa-map-marked-alt"></i>
+          </div>
+        </div>
+
+        <!-- Alertes Envoyées -->
+        <div class="card">
+          <div>
+            <p class="card-label">Alertes Envoyées</p>
+            <h5 class="card-value">238</h5>
+            <p class="card-trend"><span class="warn">+12%</span> cette semaine</p>
+          </div>
+          <div class="card-icon icon-alert">
+            <i class="fa fa-bell"></i>
+          </div>
+        </div>
+
+        <!-- Agents Mobilisés -->
+        <div class="card">
+          <div>
+            <p class="card-label">Agents Mobilisés</p>
+            <h5 class="card-value">84</h5>
+            <p class="card-trend"><span class="info">+7</span> aujourd'hui</p>
+          </div>
+          <div class="card-icon icon-agent">
+            <i class="fa fa-hard-hat"></i>
+          </div>
+        </div>
+
+      </div>
+      <!-- fin cards -->
+
+      <!-- Map -->
+      <div class="map-section">
+        <div class="map-header">
+          <h6><i class="fa fa-fire"></i>Carte des Feux de Forêt</h6>
+          <div class="map-live-badge">
+            <div class="live-dot"></div>
+            Données en direct — QGIS
+          </div>
+        </div>
+        <div class="map-body">
+          <app-admin-map></app-admin-map>
+        </div>
+      </div>
+
+    </div>
+    <!-- fin content -->
+
+    <!-- Footer bien en bas -->
+    <app-footer2></app-footer2>
+
+  </main>
+
+  <script src="./assets/js/plugins/chartjs.min.js" async></script>
+  <script src="./assets/js/plugins/perfect-scrollbar.min.js" async></script>
+  <script src="./assets/js/argon-dashboard-tailwind.js?v=1.0.1" async></script>
+</body>

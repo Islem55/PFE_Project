@@ -1,0 +1,397 @@
+/* ===== GRILLE DASHBOARD ===== */
+.content-body {
+    position: relative;
+    z-index: 1;
+    padding: 0 30px 30px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    /* Formulaire étroit, Carte large */
+    gap: 25px;
+    align-items: start;
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 1);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    
+}
+
+/* ===== FORMULAIRE & BOUTONS ===== */
+.field {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.field label {
+    font-size: 1rem;
+    font-weight: 900px;
+    margin-bottom: 3px;
+    color: #475569;
+    margin-top: 8px;
+    
+}
+.toggle-group {
+    margin-top: 20px;
+    gap: 20px;
+    display: flex;
+}
+
+.input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 50%;
+    margin-top: 20px;
+    
+}
+
+.readonly-input {
+    background: #fff7ed;
+    color: #e65100;
+    font-weight: bold;
+    border: 1px solid #ffedd5;
+    
+}
+
+.btn-fire {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #e85d04, #f48c06);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-fire:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(232, 93, 4, 0.4);
+}
+
+/* ===== CARTE LEAFLET ===== */
+.map-section {
+    height: 650px;
+    padding: 8px;
+    /* Effet cadre */
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1100px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar-fixed {
+        width: 80px;
+        /* Réduction de la sidebar sur tablette */
+    }
+}
+
+@media (max-width: 768px) {
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar-fixed {
+        width: 100%;
+        height: auto;
+    }
+}.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-box i {
+    position: absolute;
+    left: 10px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.search-box input {
+    padding: 8px 12px 8px 32px;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    background: #ffffff;
+    color: #374151;
+    outline: none;
+    transition: border-color 0.2s;
+    min-width: 220px;
+}
+
+.search-box input:focus {
+    border-color: #e85d04;
+}
+
+
+/* ===== LAYOUT ===== */
+body {
+    margin: 0;
+    font-family: 'Open Sans', sans-serif;
+    background-color: #f8fafc;
+    color: #64748b;
+}
+
+.bg-header {
+    position: absolute;
+    width: 100%;
+    min-height: 300px;
+    background: linear-gradient(195deg, #e85d04, #f48c06);
+    z-index: 0;
+}
+
+main {
+    position: relative;
+    margin-left: 272px;
+    /* largeur sidebar */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.75rem;
+    overflow-y: auto;
+}
+/* ========================================= */
+/* Topnav (Navbar)                         */
+/* ========================================= */
+
+/* ══ TOPNAV ══ */
+.topnav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 24px; background: #fff7ed;
+  margin: 16px 16px 0; border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(232,93,4,0.1);
+  position: relative; z-index: 10;
+}
+.breadcrumb {
+  display: flex; list-style: none; padding: 0; margin: 0 0 2px; gap: 0;
+}
+.breadcrumb li { font-size: 0.82rem; color: #94a3b8; }
+.breadcrumb li a { color: #e85d04; text-decoration: none; font-weight: 700; }
+.breadcrumb li.active { color: #e85d04; font-weight: 700; }
+.breadcrumb li + li::before { content: " / "; padding: 0 4px; color: #cbd5e1; }
+.page-title { margin: 2px 0 0; font-size: 1.2rem; font-weight: 800; color: #1e293b; }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.search-box {
+  display: flex; align-items: center; gap: 8px; background: #fff;
+  border-radius: 20px; padding: 6px 14px; border: 1px solid #fed7aa;
+}
+.search-box input { border: none; outline: none; font-size: 0.85rem; width: 140px; background: transparent; }
+.nav-icons { display: flex; gap: 12px; font-size: 1.05rem; color: #94a3b8; cursor: pointer; }
+.nav-icons i:hover { color: #e85d04; }
+
+
+
+/* Fix navbar */
+.topnav {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* =========================================
+   📱 RESPONSIVE FIX (TRÈS IMPORTANT)
+========================================= */
+
+@media (max-width: 768px) {
+
+    main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    app-sidebar {
+        position: relative !important;
+        width: 100% !important;
+        height: auto;
+    }
+
+    .topnav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .search-box input {
+        width: 100%;
+    }
+}
+
+select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+
+#map {
+  height: 560px;
+  width: 100%;
+  border-radius: 12px;
+  z-index: 0;
+}
+
+/* Fix z-index Leaflet dans Angular */
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 0 !important;
+}
+.leaflet-control {
+  z-index: 1 !important;
+}
+.leaflet-popup {
+  z-index: 2 !important;
+}
+
+.readonly-field {
+  background: #f5f5f5;
+  cursor: not-allowed;
+  color: #888;
+}
+
+.hint-text {
+  font-size: 11px;
+  color: #aaa;
+  display: block;
+  margin: -6px 0 12px;
+}
+
+.radio-row {
+  display: flex;
+  gap: 20px;
+  margin-top: 6px;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.required { color: #e63946; }
+
+.border-red { border-color: #e63946 !important; }
+.text-red   { color: #e63946; font-size: 11px; }
+
+.alert-success {
+  background: #d4edda;
+  color: #155724;
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.alert-error {
+  background: #f8d7da;
+  color: #721c24;
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+
+/* GRID */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 20px;
+}
+
+/* CARD */
+.glass-card {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+/* FORM */
+.field {
+  margin-bottom: 15px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
+.readonly-field {
+  background: #f5f5f5;
+}
+
+/* BUTTON */
+.btn-fire {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(45deg, #ff6b00, #ff0000);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-fire:hover {
+  opacity: 0.9;
+}
+
+/* MAP */
+#map {
+  height: 500px;
+  border-radius: 15px;
+}
+
+.map-hint {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #777;
+}
+
+/* ALERTS */
+.alert-success {
+  background: #e6ffed;
+  color: #2e7d32;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.alert-error {
+  background: #ffe6e6;
+  color: #c62828;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}

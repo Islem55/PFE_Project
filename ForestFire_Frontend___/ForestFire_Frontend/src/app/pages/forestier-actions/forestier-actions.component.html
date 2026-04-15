@@ -1,0 +1,124 @@
+<div class="forest-container">
+<div class="bg-header"></div>
+
+<app-sidebar></app-sidebar>
+
+<main class="main-content">
+
+    <nav class="topnav">
+        <div class="breadcrumb-container">
+            <ol class="breadcrumb">
+                <li><a href="#">Pages</a></li>
+                <li class="active">Profil</li>
+            </ol>
+            <h6 class="page-title">Profil</h6>
+        </div>
+        <div class="nav-right">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher..." />
+            </div>
+            <div class="nav-icons">
+                <i class="fa fa-bell"></i>
+                <i class="fa fa-cog"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CARD 1 -->
+<div class="main-content2">
+
+    <!-- HEADER -->
+    <div class="top-header">
+        <div>
+            <h2>🌲 Missions du Forestier</h2>
+            <p>Suivi des tâches et interventions en cours</p>
+        </div>
+
+      
+    </div>
+
+    <!-- MISSIONS LIST -->
+    <div class="missions-container">
+
+        <!-- MISSION 1 -->
+        <div class="mission-card danger">
+
+            <div class="mission-header">
+                <h3>🔥 Vérifier la présence d’un incendie</h3>
+                <span class="status in-progress">En cours</span>
+            </div>
+
+            <div class="mission-body">
+                <p>📍 Zone : Forêt Kef Nord</p>
+                <p>📅 Date : 01/04/2026</p>
+                <p>⏱ Temps écoulé : 2h</p>
+            </div>
+
+            <div class="mission-actions">
+                <button class="btn-primary">Répondre</button>
+            </div>
+
+        </div>
+
+        <!-- MISSION 2 -->
+        <div class="mission-card warning">
+
+            <div class="mission-header">
+                <h3>👀 Surveiller cette zone</h3>
+                <span class="status in-progress">En cours</span>
+            </div>
+
+            <div class="mission-body">
+                <p>📍 Zone : Zone 12</p>
+                <p>📅 Date : 02/04/2026</p>
+                <p>⏱ Temps écoulé : 30 min</p>
+            </div>
+
+            <div class="mission-actions">
+                <button class="btn-primary">Répondre</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FORMULAIRE -->
+    <div class="form-card">
+
+        <h3>📝 Répondre à une mission</h3>
+
+        <div class="form-group">
+            <label>Statut</label>
+            <select>
+                <option>En cours</option>
+                <option>Terminé</option>
+                <option>Annulé</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Gravité</label>
+            <select>
+                <option>Faible</option>
+                <option>Moyenne</option>
+                <option>Élevée</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Commentaire</label>
+            <textarea placeholder="Ajouter un commentaire..."></textarea>
+        </div>
+
+        <button class="btn-submit">💾 Envoyer la réponse</button>
+
+    </div>
+
+</div>
+
+
+    </main>
+
+</div>
+<app-footer2></app-footer2>

@@ -1,0 +1,36 @@
+<app-header></app-header>
+
+<div class="main-container">
+    <div class="register-card animate-fade-in">
+        <div class="card-content">
+            <h1 class="title">Créer un compte</h1>
+            <p class="subtitle">Rejoignez ForestFire pour surveiller nos forêts</p>
+
+        <form class="register-form" (ngSubmit)="register()">
+        
+            <div class="input-group">
+                <label>Nom</label>
+                <input type="text" placeholder="Entrez votre nom" [(ngModel)]="user.nom" name="nom" required>
+            </div>
+        
+            <div class="input-group">
+                <label>prenom</label>
+                <input type="text" placeholder="Entrez votre nom" [(ngModel)]="user.prenom" name="prenom" required>
+            </div>
+        
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" placeholder="exemple@gmail.com" [(ngModel)]="user.email" name="email" required>
+            </div>
+        
+            <div class="input-group">
+                <label>Mot de passe</label>
+                <input type="password" placeholder="••••••••" [(ngModel)]="user.motDePasse" name="motDePasse" required>
+            </div>
+        
+            <button type="submit" class="btn-register">S'inscrire</button>
+        
+        </form>
+        </div>
+    </div>
+</div>

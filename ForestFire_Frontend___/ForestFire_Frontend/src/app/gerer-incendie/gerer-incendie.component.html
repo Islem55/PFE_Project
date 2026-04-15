@@ -1,0 +1,96 @@
+<div class="app-layout">
+  <div class="bg-header"></div>
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+
+    <!-- NAVBAR -->
+    <nav class="topnav">
+      <div class="breadcrumb-container">
+        <ol class="breadcrumb">
+          <li><a href="#">Pages</a></li>
+          <li class="active">Gérer Incendies</li>
+        </ol>
+        <h6 class="page-title">Gérer Incendies</h6>
+      </div>
+    </nav>
+
+    <div class="content-body">
+
+      <!-- Messages -->
+      <div *ngIf="message" class="alert-success">{{ message }}</div>
+      <div *ngIf="error" class="alert-error">{{ error }}</div>
+
+      <div class="dashboard-grid">
+
+        <!-- ═════════ FORMULAIRE ═════════ -->
+        <section class="glass-card form-section">
+          <h3 class="card-title">Déclarer un incendie</h3>
+
+          <form [formGroup]="declarationForm" (ngSubmit)="onSubmit()">
+
+            <!-- Coordonnées -->
+            <div class="input-row">
+              <div class="field">
+                <label>Longitude</label>
+                <input type="number" formControlName="longitude"
+                       class="form-control readonly-field"
+                       readonly placeholder="Cliquez sur la carte">
+              </div>
+
+              <div class="field">
+                <label>Latitude</label>
+                <input type="number" formControlName="latitude"
+                       class="form-control readonly-field"
+                       readonly placeholder="Cliquez sur la carte">
+              </div>
+            </div>
+
+            <small class="hint-text">
+              Cliquez sur la carte pour sélectionner la position 🔥
+            </small>
+
+            <!-- Gouvernorat -->
+            <div class="field">
+              <label>Gouvernorat</label>
+              <input type="text" formControlName="gouvernorat"
+                     class="form-control"
+                     placeholder="Rempli automatiquement">
+            </div>
+
+            <!-- Heure -->
+            <div class="field">
+              <label>Heure de détection *</label>
+              <input type="time" formControlName="hrDet"
+                     class="form-control">
+            </div>
+
+            <!-- Date -->
+            <div class="field">
+              <label>Date de détection</label>
+              <input type="date" formControlName="dtDet"
+                     class="form-control">
+            </div>
+
+            <!-- Bouton -->
+            <button type="submit" class="btn-fire" [disabled]="loading">
+              🔥 {{ loading ? 'Envoi...' : 'Déclarer incendie' }}
+            </button>
+
+          </form>
+        </section>
+
+        <!-- ═════════ CARTE ═════════ -->
+        <section class="glass-card map-section">
+          <div id="map"></div>
+          <div class="map-hint">
+            Cliquez sur la carte pour localiser le feu
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <app-footer2></app-footer2>
+  </main>
+</div>

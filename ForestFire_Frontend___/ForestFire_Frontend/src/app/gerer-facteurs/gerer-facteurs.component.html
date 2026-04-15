@@ -1,0 +1,394 @@
+<div class="bg-header"></div>
+<app-sidebar></app-sidebar>
+
+<main [class.sidebar-collapsed]="isSidebarCollapsed">
+
+    <!-- Navbar -->
+    <nav class="topnav">
+        <div>
+            <ol class="breadcrumb">
+                <li>Pages</li>
+                <li class="active">Gérer Facteurs</li>
+            </ol>
+            <h6>Gérer Facteurs</h6>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher par nom ou code..." [(ngModel)]="searchTerm"
+                    (input)="onSearch()" />
+            </div>
+            <div class="nav-icons">
+                <i class="fa fa-bell"></i>
+                <i class="fa fa-cog"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="w-full px-6 py-6 mx-auto">
+
+        <!-- Feedback -->
+        <div class="alert alert-success mb-4" *ngIf="successMsg">
+            <i class="fas fa-check-circle mr-2"></i>{{ successMsg }}
+        </div>
+        <div class="alert alert-error mb-4" *ngIf="errorMsg">
+            <i class="fas fa-exclamation-circle mr-2"></i>{{ errorMsg }}
+        </div>
+
+        <div class="flex flex-wrap -mx-3">
+            <div class="flex-none w-full max-w-full px-3">
+                <div class="card">
+
+                    <!-- Header -->
+                    <div class="card-header">
+                        <div class="flex items-center gap-4">
+                            <h3 class="card-title mb-0">
+                                Gestion des Facteurs de Risque
+                            </h3>
+                            <!-- ✅ filtreType correspond au ts -->
+                            <select class="filter-select" [(ngModel)]="filtreType" (change)="onFilter()">
+                                <option value="">Tous les types</option>
+                                <option *ngFor="let t of types" [value]="t">
+                                    {{ getBadgeLabel(t) }}
+                                </option>
+                            </select>
+                        </div>
+                        <!-- ✅ openAjouter() correspond au ts -->
+                        <button class="btn-forestfire" (click)="openAjouter()">
+                            <i class="fas fa-plus mr-2"></i>Nouveau Facteur
+                        </button>
+                    </div>
+
+                    <hr class="hr-orange-gradient h-px mx-0 my-0 
+                                bg-transparent border-0 opacity-25" />
+
+                    <!-- Loading -->
+                    <div class="loading-row" *ngIf="isLoading">
+                        <div class="spinner-sm"></div>
+                        <span>Chargement des facteurs...</span>
+                    </div>
+
+                    <!-- Tableau -->
+                    <div class="overflow-x-auto" *ngIf="!isLoading">
+                        <table class="w-full text-left border-collapse 
+                                      min-w-[700px]">
+                            <thead>
+                                <tr class="bg-gray-50/50">
+                                    <th class="th-cell">Nom</th>
+                                    <th class="th-cell">Code</th>
+                                    <th class="th-cell">Catégorie</th>
+                                    <th class="th-cell">Unité</th>
+                                    <th class="th-cell text-center">
+                                        Valeur extraite
+                                    </th>
+                                    <th class="th-cell">Zone</th>
+                                    <th class="th-cell text-right">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody class="text-sm">
+
+                                <!-- Vide -->
+                                <tr *ngIf="facteursFiltres.length === 0">
+                                    <td colspan="7" class="text-center py-10 text-gray-400">
+                                        <i class="fas fa-inbox text-3xl 
+                                                  mb-2 block"></i>
+                                        Aucun facteur trouvé.
+                                    </td>
+                                </tr>
+
+                                <!-- ✅ trackById correspond au ts -->
+                                <tr class="table-row" *ngFor="let f of facteursFiltres; 
+                                            trackBy: trackById">
+
+                                    <td class="td-cell">
+                                        <span class="font-bold text-gray-700">
+                                            {{ f.nom }}
+                                        </span>
+                                    </td>
+
+                                    <td class="td-cell">
+                                        <code class="code-badge">
+                                            {{ f.code }}
+                                        </code>
+                                    </td>
+
+                                    <td class="td-cell">
+                                        <!-- ✅ getBadgeClass/getBadgeLabel 
+                                             correspondent au ts -->
+                                        <span [class]="'type-badge ' + 
+                                                getBadgeClass(f.typeFacteur)">
+                                            {{ getBadgeLabel(f.typeFacteur) }}
+                                        </span>
+                                    </td>
+
+                                    <td class="td-cell text-gray-500">
+                                        {{ f.unite || '—' }}
+                                    </td>
+
+                                    <td class="td-cell text-center">
+                                        <span *ngIf="f.valeur !== null && 
+                                                     f.valeur !== undefined" class="valeur-badge">
+                                            {{ f.valeur | number:'1.2-4' }}
+                                        </span>
+                                        <span *ngIf="f.valeur === null || 
+                                                     f.valeur === undefined" class="text-gray-300 text-xs">
+                                            Non extrait
+                                        </span>
+                                    </td>
+
+                                    <td class="td-cell text-gray-500 text-xs">
+                                        {{ f.nomZone || '—' }}
+                                    </td>
+
+                                    <td class="td-cell">
+                                        <div class="flex items-center 
+                                                    justify-end gap-1">
+                                            <!-- ✅ openRaster(f) -->
+                                            <button class="action-btn btn-raster" (click)="openRaster(f)">
+                                                <i class="fas fa-file-upload 
+                                                          mr-1"></i>Raster
+                                            </button>
+                                            <!-- ✅ openModifier(f) -->
+                                            <button class="action-btn btn-edit" (click)="openModifier(f)">
+                                                <i class="fas fa-pencil-alt"></i>
+                                            </button>
+                                            <!-- ✅ supprimer(f) -->
+                                            <button class="action-btn btn-delete" (click)="supprimer(f)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-bar" *ngIf="!isLoading && facteurs.length > 0">
+                        <span class="pagination-info">
+                            Affichage de {{ (page-1)*pageSize+1 }}–
+                            {{ page*pageSize > facteurs.length ?
+                            facteurs.length : page*pageSize }}
+                            sur {{ facteurs.length }}
+                        </span>
+                        <div class="flex gap-2">
+                            <!-- ✅ prevPage() -->
+                            <button class="page-btn" [disabled]="page===1" (click)="prevPage()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <!-- ✅ pagesArray getter -->
+                            <button class="page-btn" *ngFor="let p of pagesArray" [class.active]="p === page"
+                                (click)="page=p; appliquerFiltres()">
+                                {{ p }}
+                            </button>
+                            <!-- ✅ nextPage() -->
+                            <button class="page-btn" [disabled]="page===totalPages" (click)="nextPage()">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ✅ Modal Ajouter / Modifier -->
+<!-- showFormModal, isEditing, formError, formFacteur, types -->
+<div class="modal-overlay" *ngIf="showFormModal" (click)="closeFormModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <h2>{{ isEditing ? '✏️ Modifier le facteur' :
+                '➕ Nouveau facteur' }}</h2>
+            <button class="btn-close" (click)="closeFormModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="alert alert-error mb-4" *ngIf="formError">
+                {{ formError }}
+            </div>
+
+            <!-- Nom -->
+            <div class="form-group">
+                <label>Nom <span class="required">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="formFacteur.nom"
+                    placeholder="Ex: Pente du terrain" />
+            </div>
+
+            <!-- Code -->
+            <div class="form-group">
+                <label>Code <span class="required">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="formFacteur.code" placeholder="Ex: SLOPE"
+                    style="text-transform:uppercase" (input)="formFacteur.code = 
+                                formFacteur.code?.toUpperCase()" />
+                <small class="form-hint">
+                    Code unique en majuscules (ex: SLOPE, ROAD_DIST)
+                </small>
+            </div>
+
+            <!-- Type -->
+            <div class="form-group">
+                <label>Type <span class="required">*</span></label>
+                <div class="type-radio-group">
+                    <!-- ✅ types[] du ts -->
+                    <label class="type-radio" *ngFor="let t of types">
+                        <input type="radio" [(ngModel)]="formFacteur.typeFacteur" [value]="t" />
+                        <span [class]="'type-badge ' + getBadgeClass(t)">
+                            {{ getBadgeLabel(t) }}
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Unité → dynamique selon typeFacteur -->
+            <div class="form-group">
+                <label>Unité <span class="required">*</span></label>
+                <!-- ✅ unitesParType du ts -->
+                <select class="form-control" [(ngModel)]="formFacteur.unite">
+                    <option value="">Choisir une unité...</option>
+                    <option *ngFor="let u of 
+                            unitesParType[formFacteur.typeFacteur || 
+                            'TOPOGRAPHIQUE']" [value]="u">
+                        {{ u }}
+                    </option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-ghost" (click)="closeFormModal()">
+                Annuler
+            </button>
+            <!-- ✅ soumettre() -->
+            <button class="btn btn-primary" (click)="soumettre()">
+                <i class="fas fa-save mr-2"></i>
+                {{ isEditing ? 'Enregistrer les modifications' :
+                'Ajouter le facteur' }}
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ✅ Modal Upload Raster -->
+<!-- showRasterModal, rasterFacteurNom, rasterZoneId,  -->
+<!-- rasterFileName, rasterResult, rasterLoading, rasterError -->
+<div class="modal-overlay" *ngIf="showRasterModal" (click)="closeRasterModal()">
+    <div class="modal-box modal-raster" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <div>
+                <h2>📡 Upload Raster GeoTIFF</h2>
+                <p class="modal-subtitle">
+                    Facteur : <strong>{{ rasterFacteurNom }}</strong>
+                </p>
+            </div>
+            <button class="btn-close" (click)="closeRasterModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="alert alert-error mb-4" *ngIf="rasterError">
+                {{ rasterError }}
+            </div>
+
+            <!-- Zone ID -->
+            <div class="form-group">
+                <label>
+                    ID de la zone forestière
+                    <span class="required">*</span>
+                </label>
+                <input type="number" class="form-control" [(ngModel)]="rasterZoneId" placeholder="Ex: 1" min="1" />
+            </div>
+
+            <!-- Fichier -->
+            <div class="form-group">
+                <label>
+                    Fichier GeoTIFF
+                    <span class="required">*</span>
+                </label>
+                <!-- ✅ onFileSelected() du ts -->
+                <div class="upload-zone" (click)="fileInput.click()">
+                    <input #fileInput type="file" accept=".tif,.tiff" style="display:none"
+                        (change)="onFileSelected($event)" />
+                    <div *ngIf="!rasterFileName">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p class="upload-text">
+                            Cliquez pour sélectionner un fichier .tif
+                        </p>
+                        <p class="upload-hint">GeoTIFF uniquement</p>
+                    </div>
+                    <div *ngIf="rasterFileName" class="upload-selected">
+                        <i class="fas fa-file-alt text-green-500 mr-2"></i>
+                        <span class="font-semibold text-green-700">
+                            {{ rasterFileName }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ✅ rasterResult du ts -->
+            <div class="raster-result" *ngIf="rasterResult">
+                <div class="result-header">
+                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                    Extraction réussie
+                </div>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="result-label">Valeur moyenne</span>
+                        <span class="result-value highlight">
+                            {{ rasterResult.valeurExtraite }}
+                        </span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Facteur</span>
+                        <span class="result-value">
+                            {{ rasterResult.nomFacteur }}
+                        </span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Zone</span>
+                        <span class="result-value">
+                            {{ rasterResult.nomZone }}
+                        </span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Fichier traité</span>
+                        <span class="result-value">
+                            {{ rasterResult.nomFichier }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-ghost" (click)="closeRasterModal()">
+                Fermer
+            </button>
+            <!-- ✅ uploadRaster(), rasterLoading, rasterResult -->
+            <button class="btn btn-primary" [disabled]="rasterLoading || !!rasterResult" (click)="uploadRaster()">
+                <span *ngIf="!rasterLoading">
+                    <i class="fas fa-cogs mr-2"></i>
+                    Extraire les valeurs
+                </span>
+                <span *ngIf="rasterLoading">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    Traitement en cours...
+                </span>
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<app-footer2></app-footer2>

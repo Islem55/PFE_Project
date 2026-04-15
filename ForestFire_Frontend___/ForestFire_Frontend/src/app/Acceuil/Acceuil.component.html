@@ -1,0 +1,269 @@
+<app-header (openLogin)="showLogin = true"></app-header>
+
+<app-se-connecter *ngIf="showLogin" (close)="showLogin = false">
+</app-se-connecter>
+
+
+
+<!-- ================================= -->
+<!-- HERO SECTION -->
+<!-- ================================= -->
+ 
+
+<section class="hero-wrapper">
+
+    <img class="hero-img pulse-slow" src="assets/imgs/acceuil2.png" alt="ForestFire surveillance des incendies">
+
+    <div class="hero-overlay">
+
+        <div class="container">
+
+            <div class="row">
+
+                <div class="col-lg-8">
+
+                    <h1 class="text-warning text-uppercase tw-text-3xl mb-3">
+                        Innovation Technologique au Service de la Nature
+                    </h1>
+
+                    <h1 class="display-3 text-white tw-text-lg mb-4">
+                        Prédire pour Mieux Protéger nos Forêts
+                    </h1>
+
+                    <p class="fs-5 text-white mb-4">
+                        Utilisez la puissance de l'intelligence artificielle et de la science des données
+                        pour anticiper les risques d'incendies de forêt et protéger nos écosystèmes.
+                    </p>
+
+                    <div class="d-flex gap-3 flex-wrap">
+
+                    <button class="btn-main1" routerLink="/cree-compte">
+                        s'inscrire
+                    </button>
+
+                        <a href="#fonctionnalites" class="btn-secondary">
+                            Découvrir les fonctionnalités
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- FONCTIONNALITÉS -->
+<!-- ================================= -->
+
+<section id="fonctionnalites">
+
+    <div class="container">
+
+        <!-- TITRE -->
+        <h2 class="section-title">
+            Une solution intelligente pour la gestion des incendies de forêt
+        </h2>
+
+        <p class="section-subtitle">
+            Découvrez nos outils puissants pour la prévention, la détection et l'analyse des incendies 🔥
+        </p>
+
+
+        <!-- GRID FONCTIONNALITÉS -->
+
+        <div class="icon-grid">
+
+
+            <!-- CARD 1 -->
+            <div class="icon-card">
+
+                <div class="circle">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+
+                <div class="animated-text">
+                    Surveillance Climatique
+                </div>
+
+            </div>
+
+
+            <!-- CARD 2 -->
+            <div class="icon-card">
+
+                <div class="circle">
+                    <i class="fas fa-satellite-dish"></i>
+                </div>
+
+                <div class="animated-text">
+                    Alerte Précoce
+                </div>
+
+            </div>
+
+
+            <!-- CARD 3 -->
+            <div class="icon-card">
+
+                <div class="circle">
+                    <i class="fas fa-database"></i>
+                </div>
+
+                <div class="animated-text">
+                    Analyse des Risques
+                </div>
+
+            </div>
+
+
+            <!-- CARD 4 -->
+            <div class="icon-card">
+
+                <div class="circle">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+
+                <div class="animated-text">
+                    Prévision Avancée
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================================= -->
+<!-- A PROPOS -->
+<!-- ================================= -->
+
+<section class="about-section" id="A_propos">
+
+    <div class="about-container">
+
+        <!-- TEXTE -->
+
+        <div class="about-text">
+
+            <span class="about-label">À PROPOS</span>
+
+            <h2>
+                ForeSight : Intelligence et technologie pour protéger les forêts
+            </h2>
+
+            <p>
+                <strong>ForeSight</strong> est une plateforme intelligente conçue pour
+                <strong>surveiller, analyser et prévenir les incendies de forêt</strong> grâce à
+                l’exploitation des données environnementales et géospatiales.
+            </p>
+
+            <p>
+                Le système permet de gérer différentes <strong>zones forestières et secteurs géographiques</strong>,
+                tout en enregistrant l’historique des incendies afin d’analyser les zones les plus vulnérables.
+                À partir de ces informations, la plateforme calcule des
+                <strong>indicateurs de risque et des probabilités d’incendie</strong>.
+            </p>
+
+            <p>
+                ForeSight prend en compte plusieurs facteurs déterminants tels que les
+                <strong>facteurs topographiques, bioclimatiques et de proximité</strong>.
+            </p>
+
+            <p>
+                La plateforme est conçue pour différents utilisateurs :
+                <strong>administrateurs, ingénieurs forestiers, chercheurs et observateurs</strong>.
+            </p>
+
+
+
+        </div>
+
+        <!-- IMAGE -->
+
+        <div class="about-image">
+
+            <div class="shape-green"></div>
+
+            <div class="image-blob">
+                <img src="assets/imgs/acceuil1.png" alt="ForestFire">
+            </div>
+
+            <div class="dots"></div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================================= -->
+<!-- CONTACT -->
+<!-- ================================= -->
+
+<section class="contact-section" id="contact">
+    <div class="container">
+        <div class="contact-header">
+            <span class="about-label">CONTACT</span>
+            <h2>Restons Connectés pour Protéger nos Forêts</h2>
+            <p>Une question sur nos modèles de prédiction ou besoin d'une collaboration ? Notre équipe est à votre
+                écoute.</p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-info">
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <h4>Email</h4>
+                        <p>contact@ForeSight.tn</p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <h4>Localisation</h4>
+                        <p>ISI Kef, Le Kef, Tunisie</p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h4>Disponibilité</h4>
+                        <p>Lundi - Vendredi : 08:00 - 17:00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form">
+                <form>
+                    <div class="row">
+                        <div class="col-md-6 ">
+                            <input type="text" placeholder="Votre Nom" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="email" placeholder="Votre Email" required>
+                        </div>
+                    </div>
+                    <input type="text" placeholder="Sujet" required>
+                    <textarea rows="5" placeholder="Votre Message" required></textarea>
+                    <button type="submit" class="btn-main">Envoyer le Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<app-footer></app-footer>

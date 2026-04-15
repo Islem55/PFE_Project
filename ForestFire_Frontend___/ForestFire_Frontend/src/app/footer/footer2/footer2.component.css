@@ -1,0 +1,21 @@
+/* Couleur personnalisée ForestFire */
+.text-ff-orange {
+    color: #ff7b00;
+}
+
+/* Suppression de toute bordure résiduelle */
+footer,
+footer div {
+    border: none !important;
+    outline: none !important;
+}
+
+/* Optionnel : Une très légère lueur sur le nom du développeur */
+.text-ff-orange {
+    text-shadow: 0 0 8px rgba(255, 123, 0, 0.2);
+}
+element {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    /* Pour la compatibilité Safari */
+}

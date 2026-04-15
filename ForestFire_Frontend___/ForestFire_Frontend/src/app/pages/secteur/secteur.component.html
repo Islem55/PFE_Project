@@ -1,0 +1,396 @@
+<div class="bg-header"></div>
+
+<app-sidebar></app-sidebar>
+
+<main class="main-content">
+
+  <nav class="topnav">
+    <div class="breadcrumb-container">
+      <ol class="breadcrumb">
+        <li><a href="#">Pages</a></li>
+        <li class="active">Gérer Secteurs</li>
+      </ol>
+      <h6 class="page-title">Gérer Secteurs</h6>
+    </div>
+    <div class="nav-right">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Rechercher..." />
+      </div>
+      <div class="nav-icons">
+        <i class="fa fa-bell"></i>
+        <i class="fa fa-cog"></i>
+      </div>
+    </div>
+  </nav>
+
+  <div class="content">
+
+    <div *ngIf="message" class="alert-success">
+      <i class="fas fa-check-circle mr-2"></i>{{ message }}
+    </div>
+    <div *ngIf="error" class="alert-error">
+      <i class="fas fa-exclamation-circle mr-2"></i>{{ error }}
+    </div>
+
+    <div class="card">
+
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fa fa-map" style="color:#e85d04; margin-right:8px;"></i>
+          Gestion des Secteurs
+        </h3>
+        <div class="header-actions">
+          <button (click)="voirTousSecteurs()" class="btn-outline-map">
+            <i class="fa fa-globe mr-1"></i> Voir tous les secteurs
+          </button>
+          <button (click)="openModal()" class="btn-forestfire">
+            <i class="fas fa-plus mr-1"></i> Ajouter secteur
+          </button>
+        </div>
+      </div>
+
+      <div class="hr-orange"></div>
+
+      <!-- ══ MODAL CARTE PRINCIPALE ══ -->
+      <div class="ff-overlay" [class.ff-overlay-active]="isMapOpen">
+        <div class="ff-modal-map">
+          <div class="ff-modal-map-header">
+            <h3 class="modal-title">
+              <i class="fa fa-map-marked-alt mr-2" style="color:#e85d04"></i>
+              Carte des secteurs
+            </h3>
+            <button (click)="closeMap()" class="close-btn">&times;</button>
+          </div>
+          <div class="ff-map-frame">
+            <iframe [src]="mapUrl" frameborder="0"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MODAL SUPPRESSION ══ -->
+      <div class="ff-overlay" [class.ff-overlay-active]="isDeleteModalOpen">
+        <div class="modal-delete">
+          <div class="delete-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="18" stroke="#dc2626" stroke-width="2"/>
+              <path d="M20 12v10M20 26v2" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="delete-title">Confirmer la suppression</h3>
+          <p class="delete-text">
+            Supprimer le secteur <strong>{{ secteurToDelete?.nomSecteur }}</strong>
+            avec {{ secteurToDelete?.nombreGouvernorats }} gouvernorat(s) ?
+            Cette action est irréversible.
+          </p>
+          <div class="delete-actions">
+            <button (click)="cancelDelete()" class="btn-cancel">Annuler</button>
+            <button (click)="executeDelete()" class="btn-danger">
+              <i class="far fa-trash-alt mr-1"></i> Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MODAL AJOUT ══ -->
+      <div class="ff-overlay" [class.ff-overlay-active]="isModalOpen">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">
+              <span class="modal-icon" style="background:#fff4ee">
+                <i class="fas fa-plus" style="color:#e85d04"></i>
+              </span>
+              Nouveau Secteur
+            </h3>
+            <button (click)="closeModal()" class="close-btn">&times;</button>
+          </div>
+          <div class="hr-orange"></div>
+
+          <form (ngSubmit)="onSubmit()" [formGroup]="secteurForm" class="modal-form">
+            <div class="form-grid">
+
+              <div class="form-group full-width">
+                <label>Nom du secteur</label>
+                <input type="text" formControlName="nomSecteur"
+                  placeholder="Ex: Secteur Nord" class="form-control"
+                  [class.input-error]="secteurForm.get('nomSecteur')?.invalid && secteurForm.get('nomSecteur')?.touched"/>
+                <small class="error-msg" *ngIf="secteurForm.get('nomSecteur')?.invalid && secteurForm.get('nomSecteur')?.touched">
+                  Nom obligatoire
+                </small>
+              </div>
+
+              <!-- ✅ Palette complète -->
+              <div class="form-group full-width">
+                <label>Couleur du secteur</label>
+                <div class="color-picker-row">
+                  <div class="color-options">
+                    <button *ngFor="let c of colorOptions" type="button"
+                      class="color-btn"
+                      [class.color-btn-active]="selectedColor === c.value"
+                      [style.background]="c.value"
+                      [title]="c.label"
+                      (click)="onColorChange(c.value)">
+                    </button>
+                  </div>
+                  <div class="color-custom">
+                    <input type="color" [(ngModel)]="selectedColor"
+                      [ngModelOptions]="{standalone: true}"
+                      (change)="onColorChange(selectedColor)"
+                      class="color-input-native"/>
+                    <span class="color-preview" [style.background]="selectedColor"></span>
+                    <span class="color-hex">{{ selectedColor }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label>
+                  Gouvernorats sélectionnés
+                  <span class="label-hint">(depuis la liste ou sur la carte)</span>
+                </label>
+                <div class="gov-tags-selected" *ngIf="selectedGouvernorats.length > 0">
+                  <span *ngFor="let g of selectedGouvernorats" class="gov-tag-selected">
+                    <i class="fa fa-map-marker-alt"></i> {{ g }}
+                    <button type="button" (click)="removeGouvernorat(g)" class="tag-remove">×</button>
+                  </span>
+                </div>
+                <div class="gov-input-row">
+                  <select formControlName="nomGov" class="form-control"
+                    (change)="onGouvernoratChange($event)"
+                    [class.input-error]="secteurForm.get('nomGov')?.invalid && secteurForm.get('nomGov')?.touched">
+                    <option value="">-- Ajouter un gouvernorat --</option>
+                    <option *ngFor="let g of gouvernorats" [value]="g">{{ g }}</option>
+                  </select>
+                  <button type="button" (click)="openMapSelect()" class="btn-map-pick">
+                    <i class="fa fa-map-marked-alt mr-1"></i> Sur la carte
+                  </button>
+                </div>
+                <small class="error-msg" *ngIf="secteurForm.get('nomGov')?.invalid && secteurForm.get('nomGov')?.touched">
+                  Gouvernorat obligatoire
+                </small>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Description</label>
+                <textarea formControlName="description"
+                  placeholder="Description du secteur..." class="form-control" rows="3">
+                </textarea>
+                <small class="error-msg" *ngIf="secteurForm.get('description')?.invalid && secteurForm.get('description')?.touched">
+                  Description obligatoire
+                </small>
+              </div>
+
+            </div>
+            <div class="modal-footer">
+              <button type="button" (click)="closeModal()" class="btn-cancel">Annuler</button>
+              <button type="submit" class="btn-submit" [disabled]="secteurForm.invalid">
+                <i class="fas fa-check mr-1"></i> Enregistrer
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ══ MODAL CARTE SÉLECTION (AJOUT) ══ -->
+      <div class="ff-overlay" [class.ff-overlay-active]="isMapSelectOpen">
+        <div class="ff-modal-map">
+          <div class="ff-modal-map-header">
+            <div>
+              <h3 class="modal-title">
+                <i class="fa fa-map-marked-alt mr-2" style="color:#e85d04"></i>
+                Sélectionner des gouvernorats
+              </h3>
+              <p class="map-hint">
+                <i class="fas fa-info-circle" style="color:#e85d04"></i>
+                Cliquez sur les gouvernorats. Les zones grisées sont déjà utilisées.
+              </p>
+            </div>
+            <button (click)="closeMapSelect()" class="close-btn">&times;</button>
+          </div>
+          <div class="ff-map-frame">
+            <iframe [src]="mapSelectUrl" frameborder="0"></iframe>
+          </div>
+          <div class="map-fallback">
+            <span class="fallback-label">Ou choisir manuellement :</span>
+            <select class="form-control-sm" (change)="onGouvernoratChange($event)">
+              <option value="">-- Gouvernorat --</option>
+              <option *ngFor="let g of gouvernorats" [value]="g">{{ g }}</option>
+            </select>
+            <button type="button" (click)="closeMapSelect()" class="btn-submit-sm">Confirmer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MODAL MODIFICATION ══ -->
+      <div class="ff-overlay" [class.ff-overlay-active]="isModalOpene">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title">
+              <span class="modal-icon" style="background:#ede9fe">
+                <i class="fas fa-pencil-alt" style="color:#6d28d9"></i>
+              </span>
+              Modifier Secteur
+            </h3>
+            <button (click)="closeModale()" class="close-btn">&times;</button>
+          </div>
+          <div class="hr-orange"></div>
+
+          <form (ngSubmit)="onSubmite()" [formGroup]="editForm" class="modal-form">
+            <div class="form-grid">
+
+              <div class="form-group full-width">
+                <label>Nom du secteur</label>
+                <input type="text" formControlName="nomSecteur" class="form-control"
+                  [class.input-error]="editForm.get('nomSecteur')?.invalid && editForm.get('nomSecteur')?.touched"/>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Couleur du secteur</label>
+                <div class="color-picker-row">
+                  <div class="color-options">
+                    <button *ngFor="let c of colorOptions" type="button"
+                      class="color-btn"
+                      [class.color-btn-active]="selectedColorE === c.value"
+                      [style.background]="c.value"
+                      [title]="c.label"
+                      (click)="onColorChangeE(c.value)">
+                    </button>
+                  </div>
+                  <div class="color-custom">
+                    <input type="color" [(ngModel)]="selectedColorE"
+                      [ngModelOptions]="{standalone: true}"
+                      (change)="onColorChangeE(selectedColorE)"
+                      class="color-input-native"/>
+                    <span class="color-preview" [style.background]="selectedColorE"></span>
+                    <span class="color-hex">{{ selectedColorE }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Gouvernorats</label>
+                <div class="gov-tags-selected" *ngIf="selectedGouvernorats.length > 0">
+                  <span *ngFor="let g of selectedGouvernorats" class="gov-tag-selected">
+                    <i class="fa fa-map-marker-alt"></i> {{ g }}
+                    <button type="button" (click)="removeGouvernorat(g)" class="tag-remove">×</button>
+                  </span>
+                </div>
+                <div class="gov-input-row">
+                  <select formControlName="nomGov" class="form-control"
+                    (change)="onGouvernoratChangee($event)"
+                    [class.input-error]="editForm.get('nomGov')?.invalid && editForm.get('nomGov')?.touched">
+                    <option value="">-- Ajouter un gouvernorat --</option>
+                    <option *ngFor="let g of gouvernorats" [value]="g">{{ g }}</option>
+                  </select>
+                  <button type="button" (click)="openMapSelecte()" class="btn-map-pick">
+                    <i class="fa fa-map-marked-alt mr-1"></i> Sur la carte
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Description</label>
+                <textarea formControlName="description" class="form-control" rows="3"></textarea>
+              </div>
+
+            </div>
+            <div class="modal-footer">
+              <button type="button" (click)="closeModale()" class="btn-cancel">Annuler</button>
+              <button type="submit" class="btn-submit btn-submit-edit" [disabled]="editForm.invalid">
+                <i class="fas fa-check mr-1"></i> Enregistrer
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ══ MODAL CARTE SÉLECTION (MODIFICATION) ══ -->
+      <div class="ff-overlay" [class.ff-overlay-active]="isMapSelectOpene">
+        <div class="ff-modal-map">
+          <div class="ff-modal-map-header">
+            <div>
+              <h3 class="modal-title">
+                <i class="fa fa-map-marked-alt mr-2" style="color:#e85d04"></i>
+                Sélectionner des gouvernorats
+              </h3>
+              <p class="map-hint">
+                <i class="fas fa-info-circle" style="color:#e85d04"></i>
+                Cliquez sur les gouvernorats. Les zones grisées sont déjà utilisées.
+              </p>
+            </div>
+            <button (click)="closeMapSelecte()" class="close-btn">&times;</button>
+          </div>
+          <div class="ff-map-frame">
+            <iframe [src]="mapSelectUrl" frameborder="0"></iframe>
+          </div>
+          <div class="map-fallback">
+            <span class="fallback-label">Ou choisir manuellement :</span>
+            <select class="form-control-sm" (change)="onGouvernoratChangee($event)">
+              <option value="">-- Gouvernorat --</option>
+              <option *ngFor="let g of gouvernorats" [value]="g">{{ g }}</option>
+            </select>
+            <button type="button" (click)="closeMapSelecte()" class="btn-submit-sm">Confirmer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ LISTE SECTEURS ══ -->
+      <div class="secteurs-list">
+
+        <div *ngIf="secteursGroupes.length === 0" class="empty-state">
+          <i class="fa fa-map fa-2x"></i>
+          <p>Aucun secteur trouvé.</p>
+        </div>
+
+        <div *ngFor="let s of secteursGroupes" class="secteur-card">
+          <div class="secteur-color-bar" [style.background]="getSecteurColor(s)"></div>
+          <div class="secteur-card-body">
+
+            <div class="secteur-header">
+              <div class="secteur-key-row">
+                <div class="secteur-color-dot" [style.background]="getSecteurColor(s)"></div>
+                <span class="secteur-name">{{ s.nomSecteur }}</span>
+                <span class="count-badge">{{ s.nombreGouvernorats }} gouvernorat(s)</span>
+              </div>
+              <div class="secteur-actions">
+                <button (click)="filtrerSecteur(s.nomSecteur)" class="action-btn-map">
+                  <i class="fa fa-map-marker-alt mr-1"></i> Carte
+                </button>
+                <button (click)="openModale(s)" class="action-btn-edit">
+                  <i class="fas fa-pencil-alt mr-1"></i> Modifier
+                </button>
+                <button (click)="confirmDeleteSecteur(s)" class="action-btn-delete">
+                  <i class="far fa-trash-alt mr-1"></i> Supprimer
+                </button>
+              </div>
+            </div>
+
+            <div class="secteur-body">
+              <div class="secteur-row">
+                <span class="secteur-label">Gouvernorats :</span>
+                <div class="gov-tags-list">
+                  <ng-container *ngIf="s.gouvernorats && s.gouvernorats.length > 0; else noGov">
+                    <span *ngFor="let gov of s.gouvernorats" class="gov-tag">
+                      <i class="fa fa-map-marker-alt"></i> {{ gov }}
+                    </span>
+                  </ng-container>
+                  <ng-template #noGov>
+                    <span class="no-data">Aucun gouvernorat associé</span>
+                  </ng-template>
+                </div>
+              </div>
+              <div class="secteur-row">
+                <span class="secteur-label">Description :</span>
+                <span class="secteur-desc">{{ s.description ? s.description : 'Aucune description' }}</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<app-footer2></app-footer2>

@@ -1,0 +1,165 @@
+/* Bordure de la première box (Profil) */
+#profile-header-box {
+    border: 2px solid #059669 !important; /* Vert Émeraude */
+}
+
+/* Texte du rôle (Développeur Full Stack) */
+.role-text-highlight {
+    color: #059669 !important;
+}
+
+/* Bordure de la deuxième box (Informations) */
+#profile-info-box {
+    border: 2px solid #FF5700 !important; /* Orange de l'image */
+}
+
+/* Titres des sections dans la box d'informations */
+.section-title-orange {
+    color: #FF5700 !important;
+}
+
+/* Bouton Paramètres */
+.btn-settings-orange {
+    background-color: #FF5700 !important;
+}
+
+/* Ligne de séparation (HR) dégradée orange */
+.hr-orange-gradient {
+    background-image: linear-gradient(to right, transparent, #FF5700, transparent) !important;
+}
+
+/* Focus des champs de saisie (Inputs) */
+.input-focus-orange:focus {
+    border-color: #FF5700 !important;
+    box-shadow: 0 0 0 2px rgba(255, 87, 0, 0.2);
+}
+
+/****************** Loader Design */
+
+/* ===== LAYOUT ===== */
+body {
+    margin: 0;
+    font-family: 'Open Sans', sans-serif;
+    background-color: #f8fafc;
+    color: #64748b;
+}
+
+.bg-header {
+    position: absolute;
+    width: 100%;
+    min-height: 300px;
+background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%);
+    z-index: 0;
+}
+
+main {
+    position: relative;
+    margin-left: 272px;
+    /* largeur sidebar */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.75rem;
+    overflow-y: auto;
+}
+
+
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+    margin-left: 260px;
+    padding: 25px;
+}
+
+
+
+
+/* ========================================= */
+/* Topnav (Navbar)                         */
+/* ========================================= */
+
+/* ══ TOPNAV ══ */
+.topnav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 24px; background: #f3f4f6;
+  margin: 16px 16px 0; border-radius: 16px;
+  position: relative; z-index: 10;
+}
+.breadcrumb {
+  display: flex; list-style: none; padding: 0; margin: 0 0 2px; gap: 0;
+}
+.breadcrumb li { font-size: 0.82rem; color: #94a3b8; }
+.breadcrumb li a { color: #e85d04; text-decoration: none; font-weight: 700; }
+.breadcrumb li.active { color: #e85d04; font-weight: 700; }
+.breadcrumb li + li::before { content: " / "; padding: 0 4px; color: #cbd5e1; }
+.page-title { margin: 2px 0 0; font-size: 1.2rem; font-weight: 800; color: #1e293b; }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.search-box {
+  display: flex; align-items: center; gap: 8px; background: #fff;
+  border-radius: 20px; padding: 6px 14px; border: 1px solid #fed7aa;
+}
+.search-box input { border: none; outline: none; font-size: 0.85rem; width: 140px; background: transparent; }
+.nav-icons { display: flex; gap: 12px; font-size: 1.05rem; color: #94a3b8; cursor: pointer; }
+.nav-icons i:hover { color: #e85d04; }
+
+/* ========================================= */
+/* Card et Table                         */
+/* ========================================= */
+.content-container {
+    padding: 1rem 2rem;
+}
+
+.card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.hr-orange-gradient {
+    height: 2px;
+    border: none;
+    background: linear-gradient(to right, rgba(243, 44, 12, 0.2), rgba(248, 157, 14, 1), rgba(243, 44, 12, 0.2));
+    margin: 0;
+}
+
+/* ══════════════════════════════════════════
+   BOUTON PRINCIPAL
+══════════════════════════════════════════ */
+.btn-forestfire {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #e85d04, #f48c06);
+    color: #ffffff;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s, transform 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-forestfire:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+

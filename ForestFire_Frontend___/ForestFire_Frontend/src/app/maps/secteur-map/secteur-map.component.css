@@ -1,0 +1,593 @@
+/* ============================================================
+   SECTEUR MAP COMPONENT — Styles
+   ============================================================ */
+
+/* ── Wrapper global ─────────────────────────────────────────── */
+.secteur-map-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    background: #f4f6f9;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+}
+
+/* ── Barre d'actions ────────────────────────────────────────── */
+.action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    z-index: 100;
+    flex-shrink: 0;
+}
+
+.action-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.action-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.map-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #2d6a4f;
+    letter-spacing: 0.3px;
+}
+
+/* ── Boutons ─────────────────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.18s ease;
+}
+
+.btn-icon {
+    font-size: 1rem;
+}
+
+.btn-primary {
+    background: #2d6a4f;
+    color: #fff;
+    border-color: #2d6a4f;
+}
+
+.btn-primary:hover {
+    background: #1b4332;
+}
+
+.btn-outline {
+    background: #fff;
+    color: #2d6a4f;
+    border-color: #2d6a4f;
+}
+
+.btn-outline:hover,
+.btn-outline.active {
+    background: #d8f3dc;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: #666;
+    border-color: #ccc;
+}
+
+.btn-ghost:hover {
+    background: #f0f0f0;
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    color: #888;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.btn-close:hover {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.btn-icon-only {
+    background: none;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    color: #888;
+    padding: 4px 8px;
+}
+
+.btn-sm {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.btn-danger:hover {
+    background: #fca5a5;
+}
+
+.badge {
+    background: #2d6a4f;
+    color: #fff;
+    border-radius: 12px;
+    padding: 1px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+/* ── Filtre actif ────────────────────────────────────────────── */
+.filtre-badge {
+    background: #fff8e1;
+    border-left: 4px solid #f59e0b;
+    padding: 7px 16px;
+    font-size: 0.83rem;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.btn-close-badge {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #92400e;
+    font-size: 0.9rem;
+}
+
+/* ── Alertes ─────────────────────────────────────────────────── */
+.alert {
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: #d1fae5;
+    color: #065f46;
+    border-color: #10b981;
+}
+
+.alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #ef4444;
+}
+
+/* ── Corps principal ─────────────────────────────────────────── */
+.main-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ── Panel liste secteurs ────────────────────────────────────── */
+.liste-panel {
+    width: 0;
+    overflow: hidden;
+    background: #fff;
+    border-right: 1px solid #e0e0e0;
+    transition: width 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.liste-panel.open {
+    width: 280px;
+    overflow-y: auto;
+}
+
+.liste-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+}
+
+.liste-panel-header h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #2d6a4f;
+    font-weight: 700;
+}
+
+.liste-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    font-size: 0.83rem;
+    color: #888;
+}
+
+.secteur-item {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f5f5f5;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.secteur-item:hover {
+    background: #f0fdf4;
+}
+
+.secteur-item.active {
+    background: #d8f3dc;
+    border-left: 3px solid #2d6a4f;
+}
+
+.all-btn {
+    font-weight: 700;
+    color: #2d6a4f;
+    font-size: 0.88rem;
+}
+
+.secteur-item-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.secteur-dot {
+    width: 10px;
+    height: 10px;
+    background: #2d6a4f;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.secteur-name {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #1a1a1a;
+    flex: 1;
+}
+
+.secteur-count {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+.secteur-govs {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.gov-chip {
+    background: #e8f5e9;
+    color: #2d6a4f;
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.secteur-actions {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+}
+
+.liste-empty {
+    padding: 20px 16px;
+    color: #aaa;
+    font-size: 0.83rem;
+    text-align: center;
+}
+
+/* ── Zone carte ──────────────────────────────────────────────── */
+.map-area {
+    flex: 1;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.map-area iframe {
+    display: block;
+}
+
+.map-area iframe.hidden {
+    visibility: hidden;
+}
+
+/* Spinner chargement carte */
+.map-loader {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+.loader-content {
+    text-align: center;
+}
+
+.fire-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.loader-text {
+    color: #555;
+    font-size: 0.88rem;
+    margin: 8px 0 0;
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #e0e0e0;
+    border-top-color: #2d6a4f;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Indicateur mode sélection */
+.selection-indicator {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(45, 106, 79, 0.92);
+    color: #fff;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 500;
+    white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* ── Modal ───────────────────────────────────────────────────── */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-box {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #2d6a4f;
+    font-weight: 700;
+}
+
+.modal-body {
+    padding: 20px 22px;
+    flex: 1;
+}
+
+.modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* ── Formulaire ──────────────────────────────────────────────── */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.required {
+    color: #ef4444;
+}
+
+.form-control {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    color: #1a1a1a;
+    background: #fafafa;
+    box-sizing: border-box;
+    transition: border-color 0.15s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #2d6a4f;
+    background: #fff;
+}
+
+/* Tabs gouvernorats */
+.gov-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.gov-tab {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    background: #fafafa;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+}
+
+.gov-tab.active {
+    background: #d8f3dc;
+    border-color: #2d6a4f;
+    color: #2d6a4f;
+}
+
+.tab-status {
+    font-size: 0.7rem;
+    color: #10b981;
+    font-weight: 700;
+}
+
+.hint {
+    color: #9ca3af;
+    font-size: 0.82rem;
+    font-style: italic;
+    margin: 6px 0;
+}
+
+/* Chips gouvernorats sélectionnés */
+.chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #d8f3dc;
+    color: #2d6a4f;
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.chip-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #2d6a4f;
+    font-size: 0.75rem;
+    padding: 0;
+    line-height: 1;
+}
+
+.chip-remove:hover {
+    color: #b91c1c;
+}
+
+.gov-select-wrap {
+    margin-top: 6px;
+}
+
+/* Mini-carte dans le modal */
+.mini-map-container {
+    margin-top: 14px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.mini-map-label {
+    background: #f0fdf4;
+    color: #2d6a4f;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 7px 12px;
+    margin: 0;
+    border-bottom: 1px solid #d1d5db;
+}
+
+.mini-map-iframe {
+    display: block;
+}
+
+/* Mini spinner */
+.mini-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #e0e0e0;
+    border-top-color: #2d6a4f;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+}

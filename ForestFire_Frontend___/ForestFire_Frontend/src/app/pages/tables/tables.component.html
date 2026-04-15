@@ -1,0 +1,172 @@
+<div class="bg-header"></div>
+
+<div class="page-container">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+
+    <!-- NAVBAR -->
+    <nav class="topnav">
+      <div class="breadcrumb-container">
+        <ol class="breadcrumb">
+          <li><a href="#">Pages</a></li>
+          <li class="active">Historique incendie</li>
+        </ol>
+        <h6 class="page-title">Historique incendie</h6>
+      </div>
+
+      <div class="nav-right">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text"
+                 placeholder="Rechercher..."
+                 [(ngModel)]="searchText"
+                 (input)="applyFilter()" />
+        </div>
+      </div>
+    </nav>
+
+    <div class="w-full px-6 py-6 mx-auto">
+
+      <div class="flex flex-wrap -mx-3">
+        <div class="flex-none w-full max-w-full content-container px-3">
+
+          <div class="card">
+
+            <!-- HEADER -->
+            <div class="card-header">
+              <h3 class="card-title">Historique incendie</h3>
+            </div>
+
+            <!-- 📊 CHARTS -->
+            <div class="charts">
+
+              <div class="chart-box">
+                <h4>🔥 Incendies par gouvernorat</h4>
+                <canvas id="barChart"></canvas>
+              </div>
+
+              <div class="chart-box">
+                <h4>📅 Incendies par mois</h4>
+                <canvas id="lineChart"></canvas>
+              </div>
+
+              <div class="chart-box">
+                <h4>📏 Surface brûlée</h4>
+                <canvas id="pieChart"></canvas>
+              </div>
+
+            </div>
+
+            <!-- FILTRES -->
+            <div class="filters">
+
+              <!-- Gouvernorat -->
+              <select [(ngModel)]="selectedGov" (change)="applyFilter()">
+                <option value="">-- Tous les gouvernorats --</option>
+                <option *ngFor="let gov of gouvernorats" [value]="gov">
+                  {{ gov }}
+                </option>
+              </select>
+
+              <!-- Surface -->
+              <input type="number"
+                     placeholder="Surface min (ha)"
+                     [(ngModel)]="minSurface"
+                     (input)="applyFilter()" />
+
+              <!-- Date -->
+              <input type="date"
+                     [(ngModel)]="dateDebut"
+                     (change)="applyFilter()" />
+
+              <!-- Compteur -->
+              <p class="count">
+                🔥 Nombre d'incendies : {{ filteredIncendies.length }}
+              </p>
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-container">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Gouvernorat</th>
+                    <th>Délégation</th>
+                    <th>Surface (ha)</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  <!-- Aucun résultat -->
+                  <tr *ngIf="filteredIncendies.length === 0">
+                    <td colspan="5" class="empty">
+                      Aucun incendie trouvé
+                    </td>
+                  </tr>
+
+                  <!-- Données paginées -->
+                  <tr *ngFor="let i of paginatedIncendies">
+
+                    <td>{{ i.id }}</td>
+
+                    <td>
+                      {{ i.date ? (i.date | date:'yyyy-MM-dd HH:mm') : '—' }}
+                    </td>
+
+                    <td>{{ i.gouvernorat || '—' }}</td>
+
+                    <td>{{ i.delegation || '—' }}</td>
+
+                    <td class="surface">
+                      {{ i.surface ?? '—' }}
+                    </td>
+
+                  </tr>
+
+                </tbody>
+
+              </table>
+
+              <!-- PAGINATION SIMPLE -->
+              <div class="pagination-simple">
+
+                <!-- Précédent -->
+                <button (click)="prevPage()"
+                        [disabled]="currentPage === 1">
+                  ⬅ Précédent
+                </button>
+
+                <!-- Info -->
+                <span class="page-info">
+                  Page {{ currentPage }} / {{ totalPages }}
+                </span>
+
+                <!-- Suivant -->
+                <button (click)="nextPage()"
+                        [disabled]="currentPage >= totalPages">
+                  Suivant ➡
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <app-footer2></app-footer2>
+
+</div>

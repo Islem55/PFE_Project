@@ -1,0 +1,151 @@
+<div class="bg-header"></div>
+<app-sidebar></app-sidebar>
+
+<main class="main-content">
+
+    <!-- NAVBAR -->
+    <nav class="topnav">
+        <div class="breadcrumb-container">
+            <ol class="breadcrumb">
+                <li><a href="#">Pages</a></li>
+                <li class="active">Affectation secteur</li>
+            </ol>
+            <h6 class="page-title">Affectation secteur</h6>
+        </div>
+
+        <div class="nav-right">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher..." />
+            </div>
+            <div class="nav-icons">
+                <i class="fa fa-bell"></i>
+                <i class="fa fa-cog"></i>
+            </div>
+        </div>
+    </nav>
+
+  
+
+    <!-- TABLE -->
+    <div class="card">
+          <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <h2>🌲Affectation secteur</h2>
+        </div>
+        <button class="btn-primary" (click)="openAdd()">
+            <i class="fas fa-plus"></i> Nouvelle Affectation
+        </button>
+    </div>
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Gestionnaire</th>
+                    <th>Email</th>
+                    <th>Secteur</th>
+
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr *ngFor="let a of affectations">
+                    <td>
+                        <span class="badge manager">
+                            👨‍💼 {{ a.gestionnaireNom }} {{ a.gestionnairePrenom }}
+                        </span>
+                    </td>
+                    <td>{{ a.gestionnaireEmail }}</td>
+                    <td><strong>{{ a.nomSecteur }}</strong></td>
+
+                    <td class="text-right">
+                        <button class="icon-btn edit" (click)="openEdit(a)">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="icon-btn delete" (click)="deleteAffectation(a.secteurId)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+
+                <tr *ngIf="affectations.length === 0">
+                    <td colspan="6" style="text-align:center; color:gray;">
+                        Aucune affectation trouvée
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" *ngIf="showModal">
+        <div class="modal-box">
+
+            <!-- HEADER -->
+            <div class="modal-header">
+                <h2>
+                    {{ isEdit ? '✏️ Modifier Affectation' : '➕ Nouvelle Affectation' }}
+                </h2>
+                <button class="btn-close" (click)="closeModal()">✕</button>
+            </div>
+
+            <!-- BODY -->
+            <div class="modal-body">
+
+                <!-- SECTEUR -->
+                <div class="form-group">
+                    <label>Secteur</label>
+
+                    <select [(ngModel)]="selectedSecteurId" [disabled]="isEdit">
+                        <option [ngValue]="null" disabled>
+                            -- Choisir un secteur --
+                        </option>
+
+                        <!-- ✅ Mode edit : secteur actuel (fixe) -->
+                        <ng-container *ngIf="isEdit">
+                            <option [ngValue]="affectationEnCours?.secteurId">
+                                {{ affectationEnCours?.nomSecteur }}
+                            </option>
+                        </ng-container>
+
+                        <!-- ✅ Mode ajout : *ngIf et *ngFor séparés avec ng-container -->
+                        <ng-container *ngIf="!isEdit">
+                            <option *ngFor="let s of secteursSansGestionnaire" [ngValue]="s.id">
+                                {{ s.nomSecteur }} 
+                            </option>
+                        </ng-container>
+
+                    </select>
+                </div>
+
+                <!-- GESTIONNAIRE -->
+                <div class="form-group">
+                    <label>Gestionnaire</label>
+
+                    <select [(ngModel)]="selectedGestionnaireId">
+                        <option [ngValue]="null" disabled>
+                            -- Choisir un gestionnaire --
+                        </option>
+                        <option *ngFor="let g of gestionnaires" [ngValue]="g.id">
+                            {{ g.nom }} {{ g.prenom }} 
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="modal-footer">
+                <button class="btn-cancel" (click)="closeModal()">
+                    Annuler
+                </button>
+                <button class="btn-save" (click)="save()">
+                    💾 {{ isEdit ? 'Modifier' : 'Ajouter' }}
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+</main>

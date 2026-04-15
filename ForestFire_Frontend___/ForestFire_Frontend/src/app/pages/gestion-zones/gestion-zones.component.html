@@ -1,0 +1,127 @@
+<div class="bg-header"></div>
+<app-sidebar></app-sidebar>
+
+<main class="main-content">
+    <nav class="topnav">
+        <div class="breadcrumb-container">
+            <ol class="breadcrumb">
+                <li><a href="#">Pages</a></li>
+                <li class="active">Affectation Zones</li>
+            </ol>
+            <h6 class="page-title">Affectation Zones</h6>
+        </div>
+        <div class="nav-right">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher..." />
+            </div>
+            <div class="nav-icons">
+                <i class="fa fa-bell"></i>
+                <i class="fa fa-cog"></i>
+            </div>
+        </div>
+    </nav>
+
+    
+
+    
+    <div class="card">
+        <div class="page-header">
+        <div>
+            <h2>🌲 Affectation Zones</h2>
+        </div>
+        <button class="btn-primary" (click)="openAdd()">
+            <i class="fas fa-plus"></i> Nouvelle Affectation
+        </button>
+    </div>
+
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Forestiers</th>
+                    <th>Zone</th>
+<th>Gouvernorat</th>
+
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let z of zonesGroupees">
+                    <td>
+                        <span class="badge forestier" *ngFor="let f of z.forestiers">
+                            🌲 {{ f.nom }} {{ f.prenom }}
+                        </span>
+                    </td>
+
+                    <td><strong>{{ z.nomZone }}</strong></td>
+                    <td>{{ z.nomGov }}</td>
+                    <td class="text-right">
+                        <button class="icon-btn edit" (click)="openEdit(z)">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="icon-btn delete" *ngFor="let f of z.forestiers" (click)="deleteAffectation(f.affectationId)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" *ngIf="showModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>{{ isEdit ? '✏️ Modifier' : '➕ Nouvelle Affectation' }}</h2>
+                <button class="btn-close" (click)="closeModal()">✕</button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- ✅ Gouvernorats du secteur du gestionnaire -->
+              <div class="form-group">
+  <label>Zone</label>
+  <select [(ngModel)]="selectedZoneId">
+    <option [ngValue]="null">-- Choisir une zone --</option>
+    <option *ngFor="let z of zones" [ngValue]="z.id || z.ids[0]">
+      {{ z.nomZone }} ({{ z.nomGov }})
+    </option>
+  </select>
+</div>
+
+                <!-- ✅ Mode ajout : multi-select -->
+                <div class="form-group" *ngIf="!isEdit">
+                    <label>Forestiers</label>
+                    <select [(ngModel)]="selectedForestierIds" multiple>
+                        <option *ngFor="let f of forestiers" [ngValue]="f.id">
+                            {{ f.nom }} {{ f.prenom }}
+                        </option>
+                    </select>
+                </div>
+
+                <!-- ✅ Mode edit : select modifiable -->
+                <div class="form-group" *ngIf="isEdit">
+                    <label>Forestier</label>
+                    <select [(ngModel)]="selectedForestierIdEdit">
+                        <option [ngValue]="null" disabled>
+                            -- Choisir un forestier --
+                        </option>
+                        <option *ngFor="let f of forestiers" [ngValue]="f.id">
+                            {{ f.nom }} {{ f.prenom }}
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancel" (click)="closeModal()">
+                    Annuler
+                </button>
+                <button class="btn-save" (click)="isEdit ? saveEdit() : save()">
+                    💾 {{ isEdit ? 'Modifier' : 'Ajouter' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</main>

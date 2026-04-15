@@ -1,0 +1,472 @@
+<div class="bg-header"></div>
+<app-sidebar></app-sidebar>
+
+<main class="main-content">
+  <nav class="topnav">
+    <div class="breadcrumb-container">
+      <ol class="breadcrumb">
+        <li><a href="#">Pages</a></li>
+        <li class="active">Gérer Zones</li>
+      </ol>
+      <h6 class="page-title">Gérer Zones</h6>
+    </div>
+  </nav>
+
+  <div class="content">
+
+    <!-- ALERTS -->
+   <!-- <div *ngIf="message" class="alert-success">
+      <i class="fas fa-check-circle"></i> {{ message }}
+    </div>
+    <div *ngIf="error" class="alert-error">
+      <i class="fas fa-exclamation-circle"></i> {{ error }}
+    </div>-->
+
+    <!-- ══ STATS ══ -->
+    <div class="stats-grid">
+      <div class="stat-card orange">
+        <div class="stat-icon orange"><i class="fa fa-layer-group" style="color:#e85d04"></i></div>
+        <div>
+          <div class="stat-value">{{ zonesGroupes.length }}</div>
+          <div class="stat-label">Zones totales</div>
+        </div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon blue"><i class="fa fa-map-pin" style="color:#3b82f6"></i></div>
+        <div>
+          <div class="stat-value">{{ getTotalDelegations() }}</div>
+          <div class="stat-label">Délégations</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MAIN GRID ══ -->
+    <div class="main-grid">
+
+      <!-- TABLEAU ZONES -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="fa fa-layer-group" style="color:#e85d04;margin-right:8px"></i>
+            Toutes les zones
+          </h3>
+          <div class="header-actions">
+            <button (click)="voirToutesZones()" class="btn-outline-map">
+              <i class="fa fa-globe"></i> Carte
+            </button>
+            <button (click)="openModal()" class="btn-zone">
+              <i class="fas fa-plus"></i> Ajouter zone
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="zonesGroupes.length === 0" class="empty-state">
+          <i class="fa fa-layer-group fa-2x"></i>
+          <p>Aucune zone trouvée.</p>
+        </div>
+
+        <div *ngIf="zonesGroupes.length > 0" style="overflow-x:auto">
+          <table class="zones-table">
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Secteur</th>
+                <th>Gouvernorat</th>
+                <th>Délégations</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let z of zonesGroupes">
+                <td>
+                  <div class="zone-name-cell">
+                    <div class="zone-color-dot" [style.background]="getZoneColor(z)"></div>
+                    <span class="zone-nom">{{ z.nomZone }}</span>
+                  </div>
+                </td>
+                <td><span class="pill pill-secteur">{{ z.nomSecteur }}</span></td>
+                <td><span class="pill pill-gov" *ngIf="z.nomGov">{{ z.nomGov }}</span></td>
+                <td>
+                  <div class="dele-tags-list">
+                    <span *ngFor="let d of getDelegationsSlice(z)" class="dele-tag">
+                      <i class="fa fa-map-pin"></i> {{ d }}
+                    </span>
+                    <span *ngIf="hasDelegationsMore(z)" class="dele-tag dele-more">
+                      +{{ getDelegationsRestCount(z) }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button (click)="filtrerZone(z.nomZone)" class="tab-btn tab-map" title="Voir sur carte">
+                      <i class="fa fa-map-marker-alt"></i>
+                    </button>
+                    <button (click)="openModale(z)" class="tab-btn tab-edit" title="Modifier">
+                      <i class="fas fa-pencil-alt"></i>
+                    </button>
+                    <button (click)="confirmDelete(z)" class="tab-btn tab-del" title="Supprimer">
+                      <i class="far fa-trash-alt"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="side-card">
+          <div class="card-header" style="padding:14px 18px">
+            <h3 class="card-title" style="font-size:0.85rem">Par secteur</h3>
+          </div>
+          <div *ngFor="let s of getSecteurStats()" class="side-item">
+            <div class="side-bar" [style.background]="s.couleur"></div>
+            <div class="side-info">
+              <div class="side-name">{{ s.nomSecteur }}</div>
+              <div class="side-sub">{{ s.count }} zone(s)</div>
+            </div>
+            <div class="side-val">{{ s.count }}</div>
+          </div>
+        </div>
+        <div class="bar-card">
+          <div class="bar-title">Délégations / zone</div>
+          <div *ngFor="let z of getTopZones()" class="bar-row">
+            <span class="bar-label">{{ z.nomZone | slice:0:14 }}{{ z.nomZone.length > 14 ? '…' : '' }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width]="getBarWidth(z) + '%'" [style.background]="getZoneColor(z)"></div>
+            </div>
+            <span class="bar-val">{{ z.nombreDelegations }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ OVERLAY CARTE PRINCIPALE ══ -->
+    <div class="ff-overlay" [class.ff-overlay-active]="isMapOpen">
+      <div class="ff-modal-map">
+        <div class="ff-modal-map-header">
+          <h3 class="modal-title">
+            <i class="fa fa-map-marked-alt mr-2" style="color:#e85d04"></i> Carte des Zones
+          </h3>
+          <button (click)="closeMap()" class="close-btn">&times;</button>
+        </div>
+        <div class="ff-map-frame">
+          <iframe [src]="mapUrl" frameborder="0"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ OVERLAY SUPPRESSION ══ -->
+    <div class="ff-overlay" [class.ff-overlay-active]="isDeleteModalOpen">
+      <div class="modal-delete">
+        <div class="delete-icon">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+            <circle cx="22" cy="22" r="20" stroke="#ef4444" stroke-width="2"/>
+            <path d="M22 14v10M22 28v2" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="delete-title">Supprimer la zone ?</h3>
+        <p class="delete-text">
+          La zone <strong>{{ zoneToDelete?.nomZone }}</strong>
+          et ses {{ zoneToDelete?.nombreDelegations }} délégation(s) seront supprimées.
+        </p>
+        <div class="delete-actions">
+          <button (click)="cancelDelete()" class="btn-cancel">Annuler</button>
+          <button (click)="executeDelete()" class="btn-danger">
+            <i class="far fa-trash-alt"></i> Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ OVERLAY AJOUT ══ -->
+    <div class="ff-overlay" [class.ff-overlay-active]="isModalOpen">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <span class="modal-icon" style="background:#fff7ed">
+              <i class="fas fa-plus" style="color:#e85d04"></i>
+            </span>
+            Nouvelle Zone
+          </h3>
+          <button (click)="closeModal()" class="close-btn">&times;</button>
+        </div>
+        <div style="height:1px;background:#f3f4f6;margin:0"></div>
+
+        <form (ngSubmit)="onSubmit()" [formGroup]="zoneForm" class="modal-form">
+          <div class="form-grid">
+
+            <!-- Nom -->
+            <div class="form-group full-width">
+              <label>Nom de la zone</label>
+              <input type="text" formControlName="nomZone"
+                placeholder="Ex: Zone Nord Le Kef" class="form-control"/>
+            </div>
+
+            <!-- Couleur -->
+            <div class="form-group full-width">
+              <label>Couleur</label>
+              <div class="color-picker-row">
+                <div class="color-options">
+                  <button *ngFor="let c of colorOptions" type="button"
+                    class="color-btn"
+                    [class.color-btn-active]="selectedColor === c.value"
+                    [style.background]="c.value"
+                    [title]="c.label"
+                    (click)="onColorChange(c.value)">
+                  </button>
+                </div>
+                <div class="color-custom">
+                  <input type="color" [(ngModel)]="selectedColor"
+                    [ngModelOptions]="{standalone:true}"
+                    (change)="onColorChange(selectedColor)"
+                    class="color-input-native"/>
+                  <span class="color-preview" [style.background]="selectedColor"></span>
+                  <span class="color-hex">{{ selectedColor }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Étape 1 : Secteur -->
+            <div class="form-group full-width">
+              <label>1 — Secteur</label>
+              <select formControlName="nomSecteur" class="form-control"
+                (change)="onSecteurChange($event)">
+                <option value="">-- Choisir secteur --</option>
+                <option *ngFor="let s of secteurs" [value]="s.nomSecteur">{{ s.nomSecteur }}</option>
+              </select>
+            </div>
+
+            <!-- Étape 2 : Gouvernorat (visible uniquement si secteur choisi) -->
+            <div class="form-group full-width"
+              *ngIf="zoneForm.get('nomSecteur')?.value">
+              <label>2 — Gouvernorat</label>
+              <select formControlName="nomGov" class="form-control"
+                (change)="onGovChange($event)">
+                <option value="">-- Choisir gouvernorat --</option>
+                <option *ngFor="let g of getGouvernoratsBySecteur(zoneForm.get('nomSecteur')?.value)"
+                  [value]="g">{{ g }}</option>
+              </select>
+            </div>
+
+            <!-- Étape 3 : Délégations (visible uniquement si gouvernorat choisi) -->
+            <ng-container *ngIf="zoneForm.get('nomGov')?.value">
+              <div class="form-group full-width">
+                <label>3 — Délégations
+                  <span class="label-hint">liste ou carte</span>
+                </label>
+                <div class="gov-input-row">
+                  <select formControlName="nomDele" class="form-control"
+                    (change)="onDeleChange($event)">
+                    <option value="">-- Choisir délégation --</option>
+                   <!-- <option *ngFor="let d of delegations" [value]="d"
+                      [disabled]="usedDelegations.includes(d)">
+                      {{ d }}{{ usedDelegations.includes(d) ? ' (déjà utilisée)' : '' }}
+                    </option>-->
+
+                    <option *ngFor="let d of delegations" [value]="d"
+                      [disabled]="getUsedByOthers().includes(d)">
+                      {{ d }}{{ getUsedByOthers().includes(d) ? ' (déjà utilisée)' : '' }}
+                    </option>
+                  </select>
+                <!--  <button type="button" (click)="openMapSelect()" class="btn-map-pick"
+                    title="Sélectionner sur la carte">
+                    <i class="fa fa-map-marked-alt"></i>
+                  </button>-->
+                </div>
+              </div>
+
+              <!-- Tags délégations sélectionnées -->
+              <div class="form-group full-width" *ngIf="selectedDelegations.length > 0">
+                <label>Délégations sélectionnées</label>
+                <div class="gov-tags-selected">
+                  <span *ngFor="let d of selectedDelegations" class="gov-tag-selected">
+                    <i class="fa fa-map-pin"></i> {{ d }}
+                    <button type="button" (click)="removeDelegation(d)" class="tag-remove">×</button>
+                  </span>
+                </div>
+              </div>
+            </ng-container>
+
+          </div>
+          <div class="modal-footer">
+            <button type="button" (click)="closeModal()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-submit-orange"
+              [disabled]="!zoneForm.get('nomZone')?.value
+                        || !zoneForm.get('nomSecteur')?.value
+                        || selectedDelegations.length === 0">
+              <i class="fas fa-check"></i> Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ══ OVERLAY CARTE SÉLECTION AJOUT ══ -->
+    <div class="ff-overlay" [class.ff-overlay-active]="isMapSelectOpen">
+      <div class="ff-modal-map">
+        <div class="ff-modal-map-header">
+          <div>
+            <h3 class="modal-title">
+              <i class="fa fa-map-marked-alt mr-2" style="color:#e85d04"></i>
+              Sélectionner des délégations
+            </h3>
+            <p class="map-hint">
+              <i class="fas fa-info-circle" style="color:#e85d04"></i>
+              Les délégations déjà utilisées sont grisées. Cliquez pour sélectionner.
+            </p>
+          </div>
+          <button (click)="closeMapSelect()" class="close-btn">&times;</button>
+        </div>
+        <div class="ff-map-frame">
+          <iframe [src]="mapSelectUrl" frameborder="0"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ OVERLAY MODIFICATION ══ -->
+    <div class="ff-overlay" [class.ff-overlay-active]="isModalOpene">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <span class="modal-icon" style="background:#fff7ed">
+              <i class="fas fa-pencil-alt" style="color:#e85d04"></i>
+            </span>
+            Modifier Zone
+          </h3>
+          <button (click)="closeModale()" class="close-btn">&times;</button>
+        </div>
+        <div style="height:1px;background:#f3f4f6;margin:0"></div>
+
+        <form (ngSubmit)="onSubmite()" [formGroup]="editForm" class="modal-form">
+          <div class="form-grid">
+
+            <!-- Nom -->
+            <div class="form-group full-width">
+              <label>Nom de la zone</label>
+              <input type="text" formControlName="nomZone" class="form-control"/>
+            </div>
+
+            <!-- Couleur -->
+            <div class="form-group full-width">
+              <label>Couleur</label>
+              <div class="color-picker-row">
+                <div class="color-options">
+                  <button *ngFor="let c of colorOptions" type="button"
+                    class="color-btn"
+                    [class.color-btn-active]="selectedColorE === c.value"
+                    [style.background]="c.value"
+                    [title]="c.label"
+                    (click)="onColorChangeE(c.value)">
+                  </button>
+                </div>
+                <div class="color-custom">
+                  <input type="color" [(ngModel)]="selectedColorE"
+                    [ngModelOptions]="{standalone:true}"
+                    (change)="onColorChangeE(selectedColorE)"
+                    class="color-input-native"/>
+                  <span class="color-preview" [style.background]="selectedColorE"></span>
+                  <span class="color-hex">{{ selectedColorE }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Étape 1 : Secteur -->
+            <div class="form-group full-width">
+              <label>1 — Secteur</label>
+              <select formControlName="nomSecteur" class="form-control"
+                (change)="onSecteurChangeE($event)">
+                <option value="">-- Secteur --</option>
+                <option *ngFor="let s of secteurs" [value]="s.nomSecteur">{{ s.nomSecteur }}</option>
+              </select>
+            </div>
+
+            <!-- Étape 2 : Gouvernorat -->
+            <div class="form-group full-width"
+              *ngIf="editForm.get('nomSecteur')?.value">
+              <label>2 — Gouvernorat</label>
+              <select formControlName="nomGov" class="form-control"
+                (change)="onGovChangeE($event)">
+                <option value="">-- Gouvernorat --</option>
+                <option *ngFor="let g of getGouvernoratsBySecteur(editForm.get('nomSecteur')?.value)"
+                  [value]="g">{{ g }}</option>
+              </select>
+            </div>
+
+            <!-- Étape 3 : Délégations -->
+            <ng-container *ngIf="editForm.get('nomGov')?.value">
+              <div class="form-group full-width">
+                <label>3 — Délégations
+                  <span class="label-hint">liste ou carte</span>
+                </label>
+                <div class="gov-input-row">
+                  <select formControlName="nomDele" class="form-control"
+                    (change)="onDeleChangeE($event)">
+                    <option value="">-- Choisir délégation --</option>
+                    <option *ngFor="let d of delegations" [value]="d"
+                      [disabled]="getUsedByOthers().includes(d)">
+                      {{ d }}{{ getUsedByOthers().includes(d) ? ' (déjà utilisée)' : '' }}
+                    </option>
+                  </select>
+                 <!-- <button type="button" (click)="openMapSelecte()" class="btn-map-pick"
+                    title="Sélectionner sur la carte">
+                    <i class="fa fa-map-marked-alt"></i>
+                  </button>-->
+                </div>
+              </div>
+
+              <!-- Tags délégations sélectionnées -->
+              <div class="form-group full-width" *ngIf="selectedDelegations.length > 0">
+                <label>Délégations sélectionnées</label>
+                <div class="gov-tags-selected">
+                  <span *ngFor="let d of selectedDelegations" class="gov-tag-selected">
+                    <i class="fa fa-map-pin"></i> {{ d }}
+                    <button type="button" (click)="removeDelegation(d)" class="tag-remove">×</button>
+                  </span>
+                </div>
+              </div>
+            </ng-container>
+
+          </div>
+          <div class="modal-footer">
+            <button type="button" (click)="closeModale()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-submit-orange"
+              [disabled]="!editForm.get('nomZone')?.value
+                        || selectedDelegations.length === 0">
+              <i class="fas fa-check"></i> Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ══ OVERLAY CARTE SÉLECTION MODIFICATION ══ -->
+    <div class="ff-overlay" [class.ff-overlay-active]="isMapSelectOpene">
+      <div class="ff-modal-map">
+        <div class="ff-modal-map-header">
+          <div>
+            <h3 class="modal-title">
+              <i class="fa fa-map-marked-alt mr-2" style="color:#e85d04"></i>
+              Sélectionner des délégations
+            </h3>
+            <p class="map-hint">
+              <i class="fas fa-info-circle" style="color:#e85d04"></i>
+              Les délégations déjà utilisées sont grisées. Cliquez pour sélectionner.
+            </p>
+          </div>
+          <button (click)="closeMapSelecte()" class="close-btn">&times;</button>
+        </div>
+        <div class="ff-map-frame">
+          <iframe [src]="mapSelectUrl" frameborder="0"></iframe>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<app-footer2></app-footer2>
+
+
