@@ -4,94 +4,71 @@ import { Observable } from 'rxjs';
 
 export type TypeFacteur = 'TOPOGRAPHIQUE' | 'BIOCLIMATIQUE' | 'PROXIMITE';
 
+// L'entité telle qu'elle est définie dans ton backend
 export interface FacteurEntity {
-  id:          number;
-  code:        string;
-  nom:         string;
+  id?: number;
+  code: string;
+  nom: string;
   typeFacteur: TypeFacteur;
-  unite:       string;
-  date:        string;
-}
-
-export interface FacteurDTO {
-  id:                number;
-  code:              string;
-  nom:               string;
-  typeFacteur:       TypeFacteur;
-  unite:             string;
-  date:              string;
-  facteurImportantId?: number;
-  valeur?:           number;
-  dateExtraction?:   string;
-  nomZone?:          string;
-  zoneId?:           number;
-}
-
-export interface RasterUploadResponse {
-  facteurImportantId: number;
-  nomFacteur:         string;
-  codeFacteur:        string;
-  nomZone:            string;
-  valeurExtraite:     number;
-  nomFichier:         string;
+  localFilePath?: string; // Correspond au champ Java
 }
 
 @Injectable({ providedIn: 'root' })
 export class FacteurService {
 
-  private base = 'http://localhost:8082/facteurs';
+  // Deux bases d'URL correspondant à tes deux @RequestMapping backend
+  private apiFacteurs = 'http://localhost:8082/facteurs';
+  private apiAutomation = 'http://localhost:8082/automation';
 
   constructor(private http: HttpClient) {}
 
-  // ── CRUD FacteurEntity ──────────────────────────────────────
+  // ── CRUD FacteurEntity (FacteurController) ───────────────────
 
   getAll(): Observable<FacteurEntity[]> {
-    return this.http.get<FacteurEntity[]>(`${this.base}/AfficherTout/all`);
-  }
-
-  /** Retourne tous les facteurs avec leur dernière valeur extraite */
-  getAllAvecValeurs(): Observable<FacteurDTO[]> {
-    return this.http.get<FacteurDTO[]>(`${this.base}/AfficherAvecValeurs`);
+    return this.http.get<FacteurEntity[]>(`${this.apiFacteurs}/AfficherTout`);
   }
 
   getById(id: number): Observable<FacteurEntity> {
-    return this.http.get<FacteurEntity>(`${this.base}/Afficher/${id}`);
+    // Note: Si tu n'as pas encore créé l'endpoint /Afficher/{id} dans le controller, 
+    // tu devras utiliser getAll et filtrer ou l'ajouter au backend.
+    return this.http.get<FacteurEntity>(`${this.apiFacteurs}/Afficher/${id}`);
   }
 
-  getByType(type: TypeFacteur): Observable<FacteurEntity[]> {
-    return this.http.get<FacteurEntity[]>(`${this.base}/filter/type/${type}`);
+  ajouter(facteur: FacteurEntity): Observable<FacteurEntity> {
+    return this.http.post<FacteurEntity>(`${this.apiFacteurs}/Ajouter`, facteur);
   }
 
-  ajouter(facteur: Partial<FacteurEntity>): Observable<FacteurEntity> {
-    return this.http.post<FacteurEntity>(`${this.base}/Ajouter`, facteur);
-  }
-
-  modifier(id: number, facteur: Partial<FacteurEntity>): Observable<FacteurEntity> {
-    return this.http.put<FacteurEntity>(`${this.base}/Modifier/${id}`, facteur);
+  modifier(id: number, facteur: FacteurEntity): Observable<FacteurEntity> {
+    return this.http.put<FacteurEntity>(`${this.apiFacteurs}/Modifier/${id}`, facteur);
   }
 
   supprimer(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.base}/Supprimer/${id}`);
+    return this.http.delete<void>(`${this.apiFacteurs}/Supprimer/${id}`);
   }
 
-  // ── Upload raster ───────────────────────────────────────────
+  // ── Automatisation & Raster (FacteurImportantController) ──────
 
   /**
-   * Upload un fichier GeoTIFF et extrait la valeur moyenne automatiquement.
-   * @param facteurId  ID du facteur
-   * @param zoneId     ID de la zone forestière
-   * @param file       Fichier .tif
+   * Upload un fichier GeoTIFF, l'enregistre et lance le script Python.
+   * @param facteurId ID du facteur associé
+   * @param file Fichier .tif
    */
-  uploadRaster(
-    facteurId: number,
-    zoneId:    number,
-    file:      File
-  ): Observable<RasterUploadResponse> {
+  uploadRaster(facteurId: number, file: File): Observable<string> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<RasterUploadResponse>(
-      `${this.base}/${facteurId}/upload-raster?zoneId=${zoneId}`,
-      formData
-    );
+    
+    // Correspond à @PostMapping("/upload-raster/{facteurId}")
+    return this.http.post(`${this.apiAutomation}/upload-raster/${facteurId}`, formData, {
+      responseType: 'text' // Le backend renvoie un String simple
+    });
+  }
+
+  /**
+   * Permet de télécharger le dataset.csv généré par Python
+   */
+  downloadDataset(): Observable<Blob> {
+    return this.http.get(`${this.apiAutomation}/download-dataset`, {
+      responseType: 'blob'
+    });
   }
 }
