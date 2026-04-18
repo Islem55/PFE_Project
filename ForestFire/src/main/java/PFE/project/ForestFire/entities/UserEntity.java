@@ -59,11 +59,16 @@ public class UserEntity {
     @ToString.Exclude
     private List<FileEntity> rapports;
 
-    @OneToMany(mappedBy = "gestionnaire", cascade = CascadeType.ALL)
-    @JsonIgnoreProperties("gestionnaire") // ✅ évite boucle infinie
-    private List<SecteurEntity> secteurs;
 
-    @OneToMany(mappedBy = "gestionnaire")
+
+    @ManyToOne(cascade = CascadeType.ALL  )
+    @JoinColumn(name = "secteur_id")
+    @JsonIgnore
+
+    //    @JsonIgnoreProperties("gestionnaire") // ✅ évite boucle infinie
+    private SecteurEntity secteur;
+
+    @OneToMany(mappedBy = "gestionnaire",cascade = CascadeType.ALL  , orphanRemoval = true)
     @JsonIgnore
     private List<AffectationZoneEntity> affectationsCreees;
 }

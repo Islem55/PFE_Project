@@ -116,4 +116,9 @@ public class IncendieEntity {
             this.geom = factory.createPoint(new Coordinate(longitude, latitude));
         }
     }
+
+
+    @ManyToOne(cascade = CascadeType.ALL )
+    @JoinColumn(name = "file_id")
+    private FileEntity file;
 }

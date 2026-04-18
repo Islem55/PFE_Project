@@ -95,7 +95,7 @@ public class SecurityConfig {
                         .requestMatchers("/incendies/**").permitAll()
                         .requestMatchers("/affectations/**").permitAll()
                         .requestMatchers("/facteurs/**").permitAll()
-                        .requestMatchers("/facteurs_importants/**").permitAll()
+                        .requestMatchers("/automation/**").permitAll()
                         .requestMatchers("/reponses/**").permitAll()
                         .requestMatchers("/affectations-forestier/**").permitAll()
                         .requestMatchers("/delegation/**").permitAll()

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Table(name = "zone")
@@ -36,9 +37,12 @@ public class ZoneEntity {
 
     @Temporal(TemporalType.TIMESTAMP)
     private Date date = new Date();
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private DelegationEntity delegation;
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "gestionnaire_id")
     private UserEntity gestionnaire;
+
+    @OneToMany(mappedBy = "zone", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AffectationZoneEntity> affectations;
 }

@@ -49,11 +49,11 @@ public interface DelegationRepo extends JpaRepository<DelegationEntity, Long> {
     List<String> findGouvernoratsBySecteurId(@Param("secteurId") Long secteurId);
 
     // ✅ Délégations d'un secteur
-    @Query("SELECT d FROM DelegationEntity d WHERE d.secteur.id = :secteurId")
-    List<DelegationEntity> findBySecteurId(@Param("secteurId") Long secteurId);
+   // @Query("SELECT d FROM DelegationEntity d WHERE d.secteur.id = :secteurId")
+   // List<DelegationEntity> findBySecteurId(@Param("secteurId") Long secteurId);
 
 
-
+    List<DelegationEntity> findBySecteurId(Long secteurId);
 
     // ✅ Chercher directement par Nom_gov dans delegation
     @Query(value = "SELECT d.* FROM delegation d " +

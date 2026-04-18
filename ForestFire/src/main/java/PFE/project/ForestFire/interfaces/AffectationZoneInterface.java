@@ -8,6 +8,7 @@ public interface AffectationZoneInterface {
     AffectationZoneEntity save(AffectationZoneEntity affectation);
 
     List<AffectationZoneEntity> getAll();
+    boolean existsByForestierId(Long forestierId);
 
     AffectationZoneEntity getById(Long id);
 

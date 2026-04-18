@@ -1,7 +1,9 @@
 package PFE.project.ForestFire.services;
 
 import PFE.project.ForestFire.entities.AffectationZoneEntity;
+import PFE.project.ForestFire.entities.UserEntity;
 import PFE.project.ForestFire.interfaces.AffectationZoneInterface;
+import PFE.project.ForestFire.repository.AffectationRepo;
 import PFE.project.ForestFire.repository.AffectationZoneRepository;
 import org.springframework.stereotype.Service;
 
@@ -60,4 +62,10 @@ public class AffectationZoneService implements AffectationZoneInterface {
     public List<AffectationZoneEntity> getByZone(Long zoneId) {
         return affectationZoneRepository.findByZone_Id(zoneId);
     }
+
+    @Override
+    public boolean existsByForestierId(Long forestierId) {
+        return affectationZoneRepository.existsByForestierId(forestierId);
+    }
+
 }

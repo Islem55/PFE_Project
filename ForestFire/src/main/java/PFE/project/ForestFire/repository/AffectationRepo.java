@@ -21,4 +21,6 @@ public interface AffectationRepo extends JpaRepository<AffectationEntity, Long> 
 
     // forestier
     List<AffectationEntity> findByForestierId(Long forestierId);
+
+
 }

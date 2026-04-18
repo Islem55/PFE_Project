@@ -9,6 +9,7 @@ import PFE.project.ForestFire.mapper.DelegationMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -155,55 +156,53 @@ public class DelegationController {
 
     // ✅ Gouvernorats du secteur du gestionnaire
     @GetMapping("/gouvernorats-par-gestionnaire/{gestionnaireId}")
-    public ResponseEntity<?> gouvernoratsByGestionnaire(
-            @PathVariable Long gestionnaireId) {
+    public ResponseEntity<?> gouvernoratsByGestionnaire(@PathVariable Long gestionnaireId) {
 
-        // ✅ this.secteurInterface — pas SecteurInterface statique
-        SecteurEntity secteur = this.secteurInterface.getAllSecteurs()
-                .stream()
-                .filter(s -> s.getGestionnaire() != null &&
-                        s.getGestionnaire().getId().equals(gestionnaireId))
-                .findFirst()
-                .orElse(null);
+        // ✅ Récupérer TOUS les secteurs du gestionnaire
+        List<SecteurEntity> secteurs = this.secteurInterface
+                .getSecteursByGestionnaire(gestionnaireId);
 
-        if (secteur == null)
+        if (secteurs == null || secteurs.isEmpty()) {
             return ResponseEntity.badRequest()
                     .body("Aucun secteur affecté à ce gestionnaire !");
+        }
 
-        List<String> gouvernorats =
-                delegationInterface.getGouvernoratsBySecteurId(secteur.getId());
+        // ✅ Collecter les gouvernorats de tous les secteurs
+        List<String> gouvernorats = secteurs.stream()
+                .flatMap(s -> delegationInterface.getGouvernoratsBySecteurId(s.getId()).stream())
+                .distinct()
+                .toList();
 
         return ResponseEntity.ok(gouvernorats);
     }
-
 
     // ✅ Délégations du secteur du gestionnaire
     @GetMapping("/delegations-par-gestionnaire/{gestionnaireId}")
     public ResponseEntity<?> delegationsByGestionnaire(
             @PathVariable Long gestionnaireId) {
 
-        // ✅ this.secteurInterface — pas SecteurInterface statique
-        SecteurEntity secteur = this.secteurInterface.getAllSecteurs()
-                .stream()
-                .filter(s -> s.getGestionnaire() != null &&
-                        s.getGestionnaire().getId().equals(gestionnaireId))
-                .findFirst()
-                .orElse(null);
+        List<SecteurEntity> secteurs = this.secteurInterface
+                .getSecteursByGestionnaire(gestionnaireId);
 
-        if (secteur == null)
+        if (secteurs == null || secteurs.isEmpty()) {
             return ResponseEntity.badRequest()
                     .body("Aucun secteur affecté à ce gestionnaire !");
+        }
 
-        return ResponseEntity.ok(
-                delegationInterface.getBySecteurId(secteur.getId())
-                        .stream()
-                        .map(d -> Map.of(
-                                "id", d.getId(),
-                                "delegNa1", d.getDelegNa1() != null ? d.getDelegNa1() : "",
-                                "nomGov", d.getNomGov() != null ? d.getNomGov() : ""
-                        ))
-                        .toList()
-        );
+        // ✅ Utiliser HashMap au lieu de Map.of()
+        List<Map<String, Object>> delegations = secteurs.stream()
+                .flatMap(s -> delegationInterface.getBySecteurId(s.getId()).stream())
+                .distinct()
+                .map(d -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("id", d.getId());
+                    map.put("delegNa1", d.getDelegNa1() != null ? d.getDelegNa1() : "");
+                    map.put("nomGov", d.getNomGov() != null ? d.getNomGov() : "");
+                    return map;
+                })
+                .toList();
+
+        return ResponseEntity.ok(delegations);
     }
 
 

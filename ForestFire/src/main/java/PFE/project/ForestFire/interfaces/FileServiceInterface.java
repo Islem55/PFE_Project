@@ -10,6 +10,8 @@ public interface FileServiceInterface {
      String saveFile(MultipartFile file,Long userId, String customName);
      byte[]afficherfile(String nomFile);
     String updateFile(String oldFileName, Long userId,MultipartFile newFile);
+    void processShapefile(MultipartFile file) throws Exception;
 
     void deleteFile(String fileName);
+
 }

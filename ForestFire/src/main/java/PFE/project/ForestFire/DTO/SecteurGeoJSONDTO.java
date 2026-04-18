@@ -2,6 +2,8 @@ package PFE.project.ForestFire.DTO;
 
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * DTO utilisé pour envoyer les données du secteur vers le frontend.
  *
@@ -29,8 +31,8 @@ public class SecteurGeoJSONDTO {
 
     // Nom de la délégation si disponible
     private String nomDele;
-    private String gestionnaireNom;
-    private String gestionnairePrenom;
+    private List<String> gestionnairesNoms;
+    private List<String> gestionnairesPrenoms;
     // Géométrie MultiPolygon sérialisée en GeoJSON String
     // Ex: {"type":"MultiPolygon","coordinates":[[[[9.1,36.2],...]]]}
     private String geometry;

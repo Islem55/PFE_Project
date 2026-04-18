@@ -32,7 +32,9 @@ public class AffectationZoneController {
         this.zoneService = zoneService;
     }
 
-    // ✅ 1. AFFECTATIONS DU GESTIONNAIRE
+    // =========================
+    // 1. AFFECTATIONS DU GESTIONNAIRE
+    // =========================
     @GetMapping("/mes-affectations/{gestionnaireId}")
     public ResponseEntity<List<AffectationZoneDTO>> mesAffectations(
             @PathVariable Long gestionnaireId) {
@@ -58,7 +60,9 @@ public class AffectationZoneController {
         return ResponseEntity.ok(list);
     }
 
-    // ✅ 2. ZONES DU GESTIONNAIRE
+    // =========================
+    // 2. ZONES DU GESTIONNAIRE
+    // =========================
     @GetMapping("/mes-zones/{gestionnaireId}")
     public ResponseEntity<?> mesZones(@PathVariable Long gestionnaireId) {
 
@@ -74,7 +78,9 @@ public class AffectationZoneController {
         );
     }
 
-    // ✅ 3. AFFECTER ZONE → FORESTIER
+    // =========================
+    // 3. AFFECTER ZONE → FORESTIER
+    // =========================
     @PostMapping("/affecter/{zoneId}/{forestierId}/{gestionnaireId}")
     public ResponseEntity<?> affecter(
             @PathVariable Long zoneId,
@@ -86,18 +92,24 @@ public class AffectationZoneController {
             UserEntity forestier = userService.getUserById(forestierId);
             UserEntity gestionnaire = userService.getUserById(gestionnaireId);
 
-            // ✅ Vérification existence
+            // Vérification existence
             if (zone == null || forestier == null || gestionnaire == null) {
                 return ResponseEntity.badRequest().body("Données invalides !");
             }
 
-            // ✅ Vérification rôle
+            // Vérification rôle
             if (!forestier.getRole().getRoleName().name().equals("FORESTIER")) {
                 return ResponseEntity.badRequest()
                         .body("Cet utilisateur n'est pas un forestier !");
             }
 
-            // ✅ Création affectation
+            // 🔴 BLOQUER si déjà affecté (tous gestionnaires confondus)
+            if (affectationService.existsByForestierId(forestierId)) {
+                return ResponseEntity.badRequest()
+                        .body("Ce forestier est déjà affecté à une zone !");
+            }
+
+            // Création affectation
             AffectationZoneEntity affectation = new AffectationZoneEntity();
             affectation.setZone(zone);
             affectation.setForestier(forestier);
@@ -105,14 +117,17 @@ public class AffectationZoneController {
 
             affectationService.save(affectation);
 
-            return ResponseEntity.ok("Affectation ajoutée ✅");
+            return ResponseEntity.ok("Affectation ajoutée avec succès");
 
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest()
+                    .body("Erreur : " + e.getMessage());
         }
     }
 
-    // ✅ 4. MODIFIER
+    // =========================
+    // 4. MODIFIER UNE AFFECTATION
+    // =========================
     @PutMapping("/modifier/{affectationId}/{zoneId}/{forestierId}")
     public ResponseEntity<?> modifier(
             @PathVariable Long affectationId,
@@ -126,8 +141,16 @@ public class AffectationZoneController {
             ZoneEntity zone = zoneService.getZoneById(zoneId);
             UserEntity forestier = userService.getUserById(forestierId);
 
-            if (zone == null || forestier == null) {
+            if (affectation == null || zone == null || forestier == null) {
                 return ResponseEntity.badRequest().body("Données invalides !");
+            }
+
+            // 🔴 Bloquer si ce forestier appartient déjà à une autre affectation
+            if (affectationService.existsByForestierId(forestierId)
+                    && !affectation.getForestier().getId().equals(forestierId)) {
+
+                return ResponseEntity.badRequest()
+                        .body("Ce forestier est déjà affecté à une autre zone !");
             }
 
             affectation.setZone(zone);
@@ -135,23 +158,28 @@ public class AffectationZoneController {
 
             affectationService.save(affectation);
 
-            return ResponseEntity.ok("Affectation modifiée ✅");
+            return ResponseEntity.ok("Affectation modifiée avec succès");
 
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest()
+                    .body("Erreur : " + e.getMessage());
         }
     }
 
-    // ✅ 5. SUPPRIMER
+    // =========================
+    // 5. SUPPRIMER
+    // =========================
     @DeleteMapping("/supprimer/{id}")
     public ResponseEntity<?> supprimer(@PathVariable Long id) {
 
         try {
             affectationService.delete(id);
-            return ResponseEntity.ok("Affectation supprimée ✅");
+            return ResponseEntity.ok("Affectation supprimée avec succès");
 
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest()
+                    .body("Erreur : " + e.getMessage());
         }
     }
+
 }

@@ -32,7 +32,10 @@ public class DelegationImplement implements DelegationInterface {
 
 
 
-
+    @Override
+    public List<DelegationEntity> getBySecteurId(Long secteurId) {
+        return delegationRepo.findBySecteurId(secteurId);
+    }
 
 
 
@@ -90,11 +93,13 @@ public class DelegationImplement implements DelegationInterface {
         return delegationRepo.findGouvernoratsBySecteurId(secteurId);
     }
 
-    @Override
-    public List<DelegationEntity> getBySecteurId(Long secteurId) {
+   // @Override
+   /**public List<DelegationEntity> getBySecteurId(Long secteurId) {
         return delegationRepo.findBySecteurId(secteurId);
-    }
-    @Override
+    }**/
+
+
+   @Override
     public DelegationEntity getByNomGov(String nomGov) {
         System.out.println("🔍 Recherche délégation pour nomGov: " + nomGov);
         DelegationEntity result = delegationRepo

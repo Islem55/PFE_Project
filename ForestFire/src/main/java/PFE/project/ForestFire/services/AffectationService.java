@@ -34,7 +34,7 @@ public class AffectationService implements AffectationInterface {
                 .orElseThrow(() -> new RuntimeException("Affectation non trouvée avec l'id : " + id));
 
         existing.setForestier(details.getForestier());
-        existing.setSecteur(details.getSecteur());
+            existing.setSecteur(details.getSecteur());
         existing.setAction(details.getAction());
 
         return affectationRepo.save(existing);

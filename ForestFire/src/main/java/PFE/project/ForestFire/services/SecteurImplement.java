@@ -1,6 +1,7 @@
 package PFE.project.ForestFire.services;
 
 import PFE.project.ForestFire.entities.SecteurEntity;
+import PFE.project.ForestFire.entities.UserEntity;
 import PFE.project.ForestFire.interfaces.SecteurInterface;
 import PFE.project.ForestFire.repository.SecteurRepo;
 import lombok.RequiredArgsConstructor;
@@ -51,21 +52,35 @@ public class SecteurImplement implements SecteurInterface {
         secteurRepo.deleteById(id);
     }
 
-    // ✅ Suppression complète avec gestion FK
+    // ✅ CORRIGÉ
     @Override
     @Transactional
     public void deleteSecteurByNomSecteur(String nomSecteur) {
+
         List<SecteurEntity> toDelete = secteurRepo.findByNomSecteur(nomSecteur);
-        toDelete.forEach(s -> {
-            if (s.getAffectations() != null) s.getAffectations().clear();
-            s.setGestionnaire(null);
-        });
+
+        for (SecteurEntity s : toDelete) {
+
+            // nettoyer affectations
+            if (s.getAffectations() != null) {
+                s.getAffectations().clear();
+            }
+
+            // nettoyer gestionnaires
+            if (s.getGestionnaires() != null) {
+                for (UserEntity u : s.getGestionnaires()) {
+                    u.setSecteur(null); // côté User
+                }
+                s.getGestionnaires().clear();
+            }
+        }
+
         secteurRepo.saveAll(toDelete);
         secteurRepo.flush();
         secteurRepo.deleteAll(toDelete);
     }
 
-    // ✅ MODIFICATION — UPDATE direct sans supprimer/réinsérer
+    // ✅ CORRIGÉ
     @Override
     @Transactional
     public List<SecteurEntity> modifierSecteur(
@@ -82,7 +97,6 @@ public class SecteurImplement implements SecteurInterface {
 
         List<SecteurEntity> result = new ArrayList<>();
 
-        // ✅ Cas 1 — même nombre de gouvernorats → UPDATE ligne par ligne
         if (existantes.size() == nouveauxGouvernorats.size()) {
             for (int i = 0; i < existantes.size(); i++) {
                 SecteurEntity s = existantes.get(i);
@@ -93,7 +107,7 @@ public class SecteurImplement implements SecteurInterface {
                 result.add(secteurRepo.save(s));
             }
         }
-        // ✅ Cas 2 — plus de gouvernorats → UPDATE les existants + INSERT les nouveaux
+
         else if (nouveauxGouvernorats.size() > existantes.size()) {
             for (int i = 0; i < existantes.size(); i++) {
                 SecteurEntity s = existantes.get(i);
@@ -103,7 +117,7 @@ public class SecteurImplement implements SecteurInterface {
                 s.setCouleur(couleur);
                 result.add(secteurRepo.save(s));
             }
-            // Insérer les gouvernorats supplémentaires
+
             for (int i = existantes.size(); i < nouveauxGouvernorats.size(); i++) {
                 SecteurEntity nouveau = new SecteurEntity();
                 nouveau.setNomSecteur(nouveauNomSecteur);
@@ -113,7 +127,7 @@ public class SecteurImplement implements SecteurInterface {
                 result.add(secteurRepo.save(nouveau));
             }
         }
-        // ✅ Cas 3 — moins de gouvernorats → UPDATE les premiers + DELETE les extras
+
         else {
             for (int i = 0; i < nouveauxGouvernorats.size(); i++) {
                 SecteurEntity s = existantes.get(i);
@@ -123,11 +137,21 @@ public class SecteurImplement implements SecteurInterface {
                 s.setCouleur(couleur);
                 result.add(secteurRepo.save(s));
             }
-            // Supprimer les lignes en trop
+
             for (int i = nouveauxGouvernorats.size(); i < existantes.size(); i++) {
                 SecteurEntity s = existantes.get(i);
-                if (s.getAffectations() != null) s.getAffectations().clear();
-                s.setGestionnaire(null);
+
+                if (s.getAffectations() != null) {
+                    s.getAffectations().clear();
+                }
+
+                if (s.getGestionnaires() != null) {
+                    for (UserEntity u : s.getGestionnaires()) {
+                        u.setSecteur(null);
+                    }
+                    s.getGestionnaires().clear();
+                }
+
                 secteurRepo.save(s);
                 secteurRepo.flush();
                 secteurRepo.delete(s);
@@ -142,9 +166,10 @@ public class SecteurImplement implements SecteurInterface {
         return secteurRepo.findNomGovByIdDeux(id2);
     }
 
+    // ✅ CORRIGÉ
     @Override
     public List<SecteurEntity> getSecteursByGestionnaire(Long gestionnaireId) {
-        return secteurRepo.findAllBySecteurOfGestionnaire(gestionnaireId);
+        return secteurRepo.findByGestionnaires_Id(gestionnaireId);
     }
 
     @Override
@@ -154,5 +179,4 @@ public class SecteurImplement implements SecteurInterface {
         lignes.forEach(s -> s.setCouleur(couleur));
         secteurRepo.saveAll(lignes);
     }
-
 }

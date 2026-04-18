@@ -14,6 +14,14 @@ public interface UserRepo extends JpaRepository<UserEntity, Long> {
     // -------- NAMED METHODS --------
 
     boolean existsByNom(String nom);
+    @Query("""
+SELECT u FROM UserEntity u
+WHERE u.role.roleName = 'FORESTIER'
+AND u.id NOT IN (
+    SELECT a.forestier.id FROM AffectationZoneEntity a
+)
+""")
+    List<UserEntity> findForestiersDisponibles();
 
     boolean existsByEmail(String email);
 

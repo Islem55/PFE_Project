@@ -48,15 +48,15 @@ public class AffectationZoneEntity {
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateAffectation = new Date();
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL )
     @JoinColumn(name = "zone_id")
     private ZoneEntity zone;
 
-    @ManyToOne
-    @JoinColumn(name = "forestier_id")
+    @OneToOne( cascade = CascadeType.ALL  , orphanRemoval = true)
+    @JoinColumn(name = "forestier_id", unique = true)
     private UserEntity forestier;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL )
     @JoinColumn(name = "gestionnaire_id")
     private UserEntity gestionnaire;
 }

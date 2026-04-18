@@ -5,6 +5,7 @@ import PFE.project.ForestFire.entities.RoleEntity;
 import PFE.project.ForestFire.entities.RoleName;
 import PFE.project.ForestFire.entities.UserEntity;
 import PFE.project.ForestFire.interfaces.UserInterface;
+import PFE.project.ForestFire.services.UserImplement;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -185,5 +186,11 @@ public class UserController {
         UserEntity user = userinterface.getUserByEmail(email);
         if (user == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(Map.of("id", user.getId(), "nom", user.getNom(), "email", user.getEmail()));
+    }
+
+
+    @GetMapping("/forestiers-disponibles")
+    public ResponseEntity<List<UserEntity>> getDisponibles() {
+        return ResponseEntity.ok(userinterface.getForestiersDisponibles());
     }
 }

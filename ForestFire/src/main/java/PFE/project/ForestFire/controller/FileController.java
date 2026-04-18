@@ -136,4 +136,18 @@ public class FileController {
             ));
         }
     }
+
+
+    @PostMapping("/upload-shapefile")
+    public ResponseEntity<?> uploadShapefile(
+            @RequestParam("file") MultipartFile file) {
+
+        try {
+            fileService.processShapefile(file);
+            return ResponseEntity.ok("Shapefile importé avec succès");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erreur : " + e.getMessage());
+        }
+    }
 }

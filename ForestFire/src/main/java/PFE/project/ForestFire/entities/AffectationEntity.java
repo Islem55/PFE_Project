@@ -39,6 +39,8 @@ public class AffectationEntity {
     private Date dateAffectation = new Date();
 }**/
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+
 @Table(name = "affectations")
 public class AffectationEntity {
 
@@ -46,16 +48,20 @@ public class AffectationEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne( cascade = CascadeType.ALL  )
     @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({"affectations"})
+
     private UserEntity forestier;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL )
     @JoinColumn(name = "secteur_id")
+    @JsonIgnoreProperties({"affectations"})
+
     private SecteurEntity secteur;
 
     @ManyToOne
-    @JoinColumn(name = "gestionnaire_id") // 🔥 important
+    @JoinColumn(name = "gestionnaire_id")
     private UserEntity gestionnaire;
 
     private String action;

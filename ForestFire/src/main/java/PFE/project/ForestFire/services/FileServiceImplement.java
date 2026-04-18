@@ -1,22 +1,34 @@
 package PFE.project.ForestFire.services;
-
+import PFE.project.ForestFire.entities.IncendieEntity;
 import PFE.project.ForestFire.entities.UserEntity;
 import PFE.project.ForestFire.interfaces.FileServiceInterface;
 import PFE.project.ForestFire.entities.FileEntity;
 import PFE.project.ForestFire.repository.FileRepository;
-import PFE.project.ForestFire.repository.UserRepo; // Import gardé
+import PFE.project.ForestFire.repository.IncendieRepo;
+
+import PFE.project.ForestFire.repository.UserRepo;
 import lombok.extern.slf4j.Slf4j;
+
+import org.geotools.data.DataStore;
+import org.geotools.data.DataStoreFinder;
+import org.geotools.data.simple.*;
+import org.opengis.feature.simple.SimpleFeature;
+
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.Point;
+
 import org.slf4j.Logger;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 
 @Service
@@ -26,11 +38,13 @@ public class FileServiceImplement implements FileServiceInterface {
     private static  final Logger LOGGER= LoggerFactory.getLogger(FileServiceImplement.class.getName());
     private final FileRepository fileRepository;
     private final UserRepo userRepo;
+    private final IncendieRepo incendieRepo;
 
-
-    public FileServiceImplement(FileRepository fileRepository, UserRepo userRepo) {
+    public FileServiceImplement(FileRepository fileRepository, UserRepo userRepo,IncendieRepo incendieRepo) {
         this.fileRepository = fileRepository;
         this.userRepo = userRepo;
+        this.incendieRepo = incendieRepo;
+
     }
     /**Enregistre le contenu complet du fichier directement DANS la base de données.**/
   /* @Override
@@ -301,5 +315,139 @@ return newFilename;
         }
     }
 
+    private Double getDouble(SimpleFeature f, String field) {
+        Object val = f.getAttribute(field);
+        return val != null ? Double.valueOf(val.toString()) : null;
+    }
 
+    private String getString(SimpleFeature f, String field) {
+        Object val = f.getAttribute(field);
+        return val != null ? val.toString() : null;
+    }
+
+    private Date getDate(SimpleFeature f, String field) {
+        Object val = f.getAttribute(field);
+        return val instanceof Date ? (Date) val : null;
+    }
+
+
+    @Override
+    public void processShapefile(MultipartFile file) throws Exception {
+
+        // 1. Sauvegarde ZIP
+        File tempZip = File.createTempFile("shp", ".zip");
+        file.transferTo(tempZip);
+
+        // 2. Décompression
+        File dir = new File(System.getProperty("java.io.tmpdir"),
+                "shp_" + System.currentTimeMillis());
+        dir.mkdir();
+
+        unzip(tempZip.getAbsolutePath(), dir.getAbsolutePath());
+
+        // 3. Trouver le .shp
+        File shpFile = Arrays.stream(dir.listFiles())
+                .filter(f -> f.getName().endsWith(".shp"))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Fichier .shp non trouvé"));
+
+        // 4. Lire shapefile
+        Map<String, Object> map = new HashMap<>();
+        map.put("url", shpFile.toURI().toURL());
+
+        DataStore dataStore = DataStoreFinder.getDataStore(map);
+        String typeName = dataStore.getTypeNames()[0];
+
+        SimpleFeatureSource source = dataStore.getFeatureSource(typeName);
+        SimpleFeatureCollection collection = source.getFeatures();
+
+        try (SimpleFeatureIterator iterator = collection.features()) {
+
+            while (iterator.hasNext()) {
+
+                SimpleFeature feature = iterator.next();
+                IncendieEntity incendie = new IncendieEntity();
+
+                // ✅ Géométrie
+                Geometry geom = (Geometry) feature.getDefaultGeometry();
+
+                if (geom instanceof Point point) {
+                    incendie.setLatitude(point.getY());
+                    incendie.setLongitude(point.getX());
+                    incendie.setGeom(point);
+                }
+
+                // ✅ Mapping AUTOMATIQUE (basé sur tes colonnes)
+
+                incendie.setAreaHa(getDouble(feature, "area_ha"));
+                incendie.setCountry(getString(feature, "country"));
+
+                incendie.setAdmlvl1(getString(feature, "admlvl1"));
+                incendie.setAdmlvl2(getString(feature, "admlvl2"));
+                incendie.setAdmlvl3(getString(feature, "admlvl3"));
+                incendie.setAdmlvl5(getString(feature, "admlvl5"));
+
+                incendie.setIso2(getString(feature, "iso2"));
+                incendie.setIso3(getString(feature, "iso3"));
+
+                incendie.setMapSource(getString(feature, "map_source"));
+
+                // 🌿 couverture
+                incendie.setBroadleave(getDouble(feature, "broadleave"));
+                incendie.setConiferous(getDouble(feature, "coniferous"));
+                incendie.setMixedFore(getDouble(feature, "mixed_fore"));
+                incendie.setSclerophil(getDouble(feature, "sclerophil"));
+                incendie.setTransition(getDouble(feature, "transition"));
+                incendie.setOtherNatu(getDouble(feature, "other_natu"));
+                incendie.setAgricultur(getDouble(feature, "agricultur"));
+                incendie.setArtificial(getDouble(feature, "artificial"));
+                incendie.setOtherPerc(getDouble(feature, "other_perc"));
+                incendie.setNatura2kP(getDouble(feature, "natura2k_p"));
+
+                incendie.setAreaCode(getString(feature, "area_code"));
+                incendie.setEuArea(getString(feature, "eu_area"));
+
+                // 📅 dates (si existent)
+                incendie.setInitialDate(getDate(feature, "initialdat"));
+                incendie.setFinalDate(getDate(feature, "finaldate"));
+                incendie.setUpdated(getDate(feature, "updated"));
+
+                // ✅ ID AUTO (mieux)
+                incendie.setId(UUID.randomUUID().getMostSignificantBits() & Long.MAX_VALUE);
+
+                incendieRepo.save(incendie);
+            }
+        }
+
+        dataStore.dispose();
+    }
+
+    private void unzip(String zipFilePath, String destDir) throws Exception {
+
+        byte[] buffer = new byte[1024];
+
+        ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFilePath));
+        ZipEntry zipEntry = zis.getNextEntry();
+
+        while (zipEntry != null) {
+
+            File newFile = new File(destDir, zipEntry.getName());
+
+            // créer dossier si nécessaire
+            new File(newFile.getParent()).mkdirs();
+
+            FileOutputStream fos = new FileOutputStream(newFile);
+
+            int len;
+            while ((len = zis.read(buffer)) > 0) {
+                fos.write(buffer, 0, len);
+            }
+
+            fos.close();
+            zipEntry = zis.getNextEntry();
+        }
+
+        zis.closeEntry();
+        zis.close();
+    }
 }

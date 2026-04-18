@@ -83,13 +83,12 @@ public class SecteurEntity {
     @JsonIgnore
     private MultiPolygon geom;
 
-    @ManyToOne
-    @JoinColumn(name = "gestionnaire_id")
-    @JsonIgnoreProperties({
-            "affectations",
-            "rapports",
-            "secteurs",
-            "affectationsCreees"
-    })
-    private UserEntity gestionnaire;
+
+
+    @OneToMany(mappedBy = "secteur", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties({"affectations", "rapports", "affectationsCreees"})
+    private List<UserEntity> gestionnaires;
+
+
+
 }

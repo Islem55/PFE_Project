@@ -141,5 +141,12 @@ public class UserImplement implements UserInterface {
     public UserEntity getUserByEmail(String email) {
         return userRepo.findByEmail(email).orElse(null);
     }
+
+
+
+    @Override
+    public List<UserEntity> getForestiersDisponibles() {
+        return userRepo.findForestiersDisponibles();
+    }
 }
 

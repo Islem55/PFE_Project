@@ -80,12 +80,12 @@ public class AffectationController {
         this.service = service;
     }
 
-    @PostMapping
+    @PostMapping("/ajouter")
     public ResponseEntity<?> save(@RequestBody AffectationEntity affectation) {
         return ResponseEntity.ok(service.saveAffectation(affectation));
     }
 
-    @GetMapping
+    @GetMapping("/toutes")
     public ResponseEntity<List<AffectationEntity>> getAll() {
         return ResponseEntity.ok(service.getAllAffectations());
     }
@@ -93,6 +93,12 @@ public class AffectationController {
     @GetMapping("/{id}")
     public ResponseEntity<AffectationEntity> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.getById(id));
+    }
+
+    // 🔥 PAR GESTIONNAIRE (IMPORTANT)
+    @GetMapping("/gestionnaire/{id}")
+    public ResponseEntity<List<AffectationEntity>> getByGestionnaire(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getByGestionnaire(id));
     }
 
     @DeleteMapping("/{id}")

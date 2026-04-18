@@ -1,6 +1,7 @@
 package PFE.project.ForestFire.repository;
 
 import PFE.project.ForestFire.entities.AffectationZoneEntity;
+import PFE.project.ForestFire.entities.UserEntity;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import java.util.List;
@@ -28,7 +29,7 @@ public interface AffectationZoneRepository
 
 
 
-
+    boolean existsByForestierId(Long forestierId);
     // ✅ par zone
     List<AffectationZoneEntity> findByZone_Id(Long zoneId);
 

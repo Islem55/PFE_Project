@@ -1,8 +1,8 @@
 package PFE.project.ForestFire.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
-
 import java.util.Date;
 
 @Entity
@@ -13,16 +13,11 @@ public class FacteurImportant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Double valeur; // La valeur extraite du raster (ex: moyenne)
-
     @Temporal(TemporalType.TIMESTAMP)
-    private Date date= new Date();
+    private Date dateAction = new Date();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "zone_forestiere_id")
-    private DelegationEntity delegationEntity;
-
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne( cascade = CascadeType.ALL  )
     @JoinColumn(name = "facteur_id")
+    @JsonIgnore
     private FacteurEntity facteurEntity;
 }

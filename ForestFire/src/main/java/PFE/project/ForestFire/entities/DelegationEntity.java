@@ -62,12 +62,12 @@ public class DelegationEntity {
     @Temporal(TemporalType.TIMESTAMP)
     private Date date = new Date();
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "gestionnaire_id")
     private UserEntity gestionnaire;
 
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL )
     @JoinColumn(name = "secteur_id")
     //@JsonIgnoreProperties({"affectations", "gestionnaire", "geom"})
     @JsonIgnore

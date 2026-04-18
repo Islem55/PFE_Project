@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -57,7 +58,7 @@ public class SecteurController {
     }
     @GetMapping("/gestionnaire/{id}/secteurs")
     public List<SecteurEntity> getSecteurs(@PathVariable Long id) {
-        return secteurRepo.findByGestionnaireId(id);
+        return secteurRepo.findByGestionnaires_Id(id);
     }
     // ── Modifier par ID ──
     @PutMapping("/Modifier/{id}")
@@ -72,7 +73,6 @@ public class SecteurController {
         existing.setNomGov(secteur.getNomGov());
         existing.setNomDele(secteur.getNomDele());
         existing.setDescription(secteur.getDescription());
-        existing.setGestionnaire(secteur.getGestionnaire());
 
         if (secteur.getCouleur() != null && !secteur.getCouleur().trim().isEmpty()) {
             existing.setCouleur(secteur.getCouleur());
@@ -180,50 +180,68 @@ public class SecteurController {
                     .body("Cet utilisateur n'est pas gestionnaire");
         }
 
-        secteur.setGestionnaire(user);
+        // ✅ Ajouter au lieu de remplacer
+        if (secteur.getGestionnaires() == null) {
+            secteur.setGestionnaires(new ArrayList<>());
+        }
+
+        // Vérifier s'il n'y est pas déjà
+        if (!secteur.getGestionnaires().contains(user)) {
+            secteur.getGestionnaires().add(user);
+            user.setSecteur(secteur); // ✅ Côté User aussi
+        }
+
         return ResponseEntity.ok(secteurInterface.saveSecteur(secteur));
     }
-
-    @PutMapping("/desaffecterGestionnaire/{secteurId}")
+    @PutMapping("/desaffecterGestionnaire/{secteurId}/{userId}")
     public ResponseEntity<?> desaffecterGestionnaire(
-            @PathVariable Long secteurId) {
+            @PathVariable Long secteurId,
+            @PathVariable Long userId) {
+
         SecteurEntity secteur = secteurInterface.getSecteurById(secteurId);
         if (secteur == null) return ResponseEntity.notFound().build();
-        secteur.setGestionnaire(null);
+
+        UserEntity user = userInterface.getUserById(userId);
+        if (user == null) return ResponseEntity.notFound().build();
+
+        if (secteur.getGestionnaires() != null) {
+            secteur.getGestionnaires().remove(user);
+            user.setSecteur(null); // ✅ Côté User
+        }
+
         return ResponseEntity.ok(secteurInterface.saveSecteur(secteur));
     }
-
     // ── Affectations ──
     @GetMapping("/affectations")
     public ResponseEntity<List<AffectationDTO>> getAffectations() {
-        return ResponseEntity.ok(
-                secteurInterface.getAllSecteurs().stream()
-                        .filter(s -> s.getGestionnaire() != null)
-                        .collect(java.util.stream.Collectors.toMap(
-                                SecteurEntity::getNomSecteur,
-                                s -> new AffectationDTO(
-                                        s.getId(),
-                                        s.getNomSecteur(),
-                                        s.getGestionnaire().getId(),
-                                        s.getGestionnaire().getNom(),
-                                        s.getGestionnaire().getPrenom(),
-                                        s.getGestionnaire().getEmail()
-                                ),
-                                (existing, replacement) -> existing
-                        ))
-                        .values().stream().toList()
-        );
+        List<AffectationDTO> result = new ArrayList<>();
+
+        for (SecteurEntity s : secteurInterface.getAllSecteurs()) {
+            if (s.getGestionnaires() != null && !s.getGestionnaires().isEmpty()) {
+                for (UserEntity u : s.getGestionnaires()) {
+                    result.add(new AffectationDTO(
+                            s.getId(),
+                            s.getNomSecteur(),
+                            u.getId(),
+                            u.getNom(),
+                            u.getPrenom(),
+                            u.getEmail()
+                    ));
+                }
+            }
+        }
+
+        return ResponseEntity.ok(result);
     }
 
     @GetMapping("/sansGestionnaire")
     public ResponseEntity<List<SecteurEntity>> getSansGestionnaire() {
         return ResponseEntity.ok(
                 secteurInterface.getAllSecteurs().stream()
-                        .filter(s -> s.getGestionnaire() == null)
+                        .filter(s -> s.getGestionnaires() == null || s.getGestionnaires().isEmpty())
                         .toList()
         );
     }
-
     // ── Secteurs du gestionnaire connecté ──
     @GetMapping("/AfficherSecteurssGroupes")
     public ResponseEntity<List<SecteurGroupeDTO>> afficherGroupess() {
@@ -246,11 +264,18 @@ public class SecteurController {
     public ResponseEntity<?> supprimerSiPasGestionnaire(@PathVariable Long id) {
         SecteurEntity secteur = secteurInterface.getSecteurById(id);
         if (secteur == null) return ResponseEntity.notFound().build();
-        if (secteur.getGestionnaire() == null) {
+
+        // Vérifier si la liste est vide (pas de gestionnaires)
+        boolean sanGestionnaire = secteur.getGestionnaires() == null
+                || secteur.getGestionnaires().isEmpty();
+
+        if (sanGestionnaire) {
             secteurInterface.deleteSecteur(id);
-            return ResponseEntity.ok("Supprimé");
+            return ResponseEntity.ok("Secteur '" + secteur.getNomSecteur() + "' supprimé");
         }
-        return ResponseEntity.badRequest().body("Impossible : secteur déjà affecté");
+
+        return ResponseEntity.badRequest()
+                .body("Impossible : secteur a " + secteur.getGestionnaires().size() + " gestionnaire(s)");
     }
 
     @GetMapping("/delegationsParGov/{nomGov}")

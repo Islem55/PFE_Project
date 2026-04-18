@@ -2,7 +2,6 @@ package PFE.project.ForestFire.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
-
 import java.util.Date;
 import java.util.List;
 
@@ -16,20 +15,20 @@ public class FacteurEntity {
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private String code; // ex: 'SLOPE', 'ROAD_DIST'
+    private String code; // ex: 'SLOPE', 'BIO12'
 
     private String nom; // ex: 'Pente du terrain'
 
-    //  Fix 2 : suppression de "private String Type" qui causait un conflit
-    //    avec le mot réservé SQL "type" et doublonnait typeFacteur
     @Enumerated(EnumType.STRING)
-    private TypeFacteur typeFacteur; // TOPOGRAPHIQUE, BIOCLIMATIQUE, PROXIMITE
+    private TypeFacteur typeFacteur;
 
-    private String unite; // ex: 'degré', 'mètre'
+    // Chemin local vers le fichier .tif enregistré
+    private String localFilePath;
 
     @Temporal(TemporalType.TIMESTAMP)
-    private Date date = new Date();
+    private Date dateImport = new Date();
 
-    @OneToMany(mappedBy = "facteurEntity", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "facteurEntity", cascade = CascadeType.ALL)
+
     private List<FacteurImportant> facteurImportants;
 }

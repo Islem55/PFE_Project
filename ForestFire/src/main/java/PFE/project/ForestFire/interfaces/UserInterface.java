@@ -23,5 +23,6 @@ public interface UserInterface {
     List<UserEntity> getUsersByRole(RoleName roleName);
 
     UserEntity getUserByEmail(String email);
+    List<UserEntity> getForestiersDisponibles();
 
 }
